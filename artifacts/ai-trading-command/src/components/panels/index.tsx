@@ -8,7 +8,8 @@ import {
   Coins, Droplets, FileCheck, ShieldOff,
   Snowflake, SlidersHorizontal, BarChart3, Terminal,
   Newspaper, ScrollText, Settings, GraduationCap, Radio,
-  AlertTriangle, Cpu, Eye,
+  AlertTriangle, Cpu, Eye, Lock, FlaskConical, TestTube,
+  ClipboardList, Award, ExternalLink,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type {
@@ -16,7 +17,8 @@ import type {
   SourceProfile as SourceProfileType, SourceConflict,
   MindProfile, RiskDimension, PositionRisk,
   Lesson, PatternMemory, ProfessorReview,
-  NewsItem,
+  NewsItem, PreTradeCheck, CircuitBreaker, AuditEntry,
+  BacktestResult, PaperTrade, LiveNewsItem,
 } from "@/hooks/use-baby-api";
 
 function timeAgo(ts: string): string {
@@ -976,6 +978,389 @@ export function ProfessorPanel({ onClose, professor }: PanelProps & { professor:
             <span className="text-[9px] text-white/30">Risk: {r.riskAssessment}</span>
           </div>
           {r.professorNotes && <p className="text-[9px] text-emerald-400/60 mt-1">{r.professorNotes}</p>}
+        </DetailCard>
+      ))}
+    </DetailSheet>
+  );
+}
+
+export function ExecutionSafetyPanel({ onClose, executionSafety }: PanelProps & { executionSafety: import("@/hooks/use-baby-api").ExecutionSafetyReport | undefined }) {
+  if (!executionSafety) return <DetailSheet open onClose={onClose} title="Execution Safety" icon={Lock} iconColor="bg-emerald-600"><DetailText>Loading...</DetailText></DetailSheet>;
+
+  const passedChecks = executionSafety.preTradeChecks?.filter((c: PreTradeCheck) => c.passed).length ?? 0;
+  const totalChecks = executionSafety.preTradeChecks?.length ?? 0;
+
+  return (
+    <DetailSheet open onClose={onClose} title="Execution Safety" icon={Lock} iconColor="bg-emerald-600">
+      <DetailRow label="Gate Status" value={executionSafety.gateStatus.replace(/_/g, " ").toUpperCase()} positive={executionSafety.gateStatus === "open"} negative={executionSafety.gateStatus === "hard_block" || executionSafety.gateStatus === "frozen"} accent />
+      <DetailRow label="Overall Safe" value={executionSafety.overallSafe ? "YES" : "NO"} positive={executionSafety.overallSafe} negative={!executionSafety.overallSafe} />
+      <DetailRow label="Pre-Trade Checks" value={`${passedChecks}/${totalChecks} passed`} positive={passedChecks === totalChecks} />
+      <DetailRow label="Execution Quality" value={`${executionSafety.recentExecutionQuality}%`} />
+      <DetailRow label="Latency" value={`${executionSafety.executionLatencyMs}ms`} positive={executionSafety.executionLatencyMs < executionSafety.maxAcceptableLatencyMs} />
+      <DetailRow label="Spread" value={`${executionSafety.spreadCurrent}% / ${executionSafety.spreadThreshold}% max`} />
+      <DetailRow label="Slippage Est." value={`${executionSafety.slippageEstimate}%`} />
+      <DetailRow label="Today's Executions" value={`${executionSafety.totalExecutionsToday} (${executionSafety.failedExecutionsToday} failed)`} />
+
+      <DetailCard>
+        <p className="text-[9px] text-white/30 font-semibold uppercase tracking-wider mb-2">Pre-Trade Checks</p>
+        {executionSafety.preTradeChecks?.map((c: PreTradeCheck, i: number) => (
+          <div key={i} className="flex items-start gap-2 py-1.5 border-b border-white/[0.03] last:border-0">
+            <span className={cn("text-xs mt-0.5", c.passed ? "text-emerald-400" : "text-red-400")}>{c.passed ? "✓" : "✗"}</span>
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-2">
+                <span className="text-[11px] text-white/70 font-medium">{c.name}</span>
+                {c.required && <span className="text-[8px] text-amber-400/60 font-bold">REQ</span>}
+              </div>
+              <p className="text-[9px] text-white/30">{c.detail}</p>
+            </div>
+          </div>
+        ))}
+      </DetailCard>
+
+      <DetailCard>
+        <p className="text-[9px] text-white/30 font-semibold uppercase tracking-wider mb-2">Circuit Breakers</p>
+        {executionSafety.circuitBreakers?.map((cb: CircuitBreaker, i: number) => (
+          <div key={i} className="flex items-center justify-between py-1.5 border-b border-white/[0.03] last:border-0">
+            <div>
+              <span className={cn("text-[11px] font-medium", cb.triggered ? "text-red-400" : "text-white/70")}>{cb.name}</span>
+              <p className="text-[9px] text-white/25">{cb.current}</p>
+            </div>
+            <DetailBadge variant={cb.triggered ? "danger" : "success"}>{cb.triggered ? "TRIGGERED" : "OK"}</DetailBadge>
+          </div>
+        ))}
+      </DetailCard>
+
+      <DetailCard>
+        <p className="text-[9px] text-white/30 font-semibold uppercase tracking-wider mb-2">Order Types</p>
+        {executionSafety.orderTypes?.map((ot: any, i: number) => (
+          <div key={i} className="flex items-center justify-between py-1 border-b border-white/[0.03] last:border-0">
+            <span className={cn("text-[11px]", ot.available ? "text-white/70" : "text-white/25")}>{ot.type}</span>
+            <div className="flex gap-2">
+              {ot.recommended && <span className="text-[8px] text-emerald-400/70 font-bold">REC</span>}
+              <span className={cn("text-[9px]", ot.available ? "text-emerald-400/60" : "text-white/20")}>{ot.available ? "Available" : "N/A"}</span>
+            </div>
+          </div>
+        ))}
+      </DetailCard>
+    </DetailSheet>
+  );
+}
+
+export function BacktestingPanel({ onClose, backtesting }: PanelProps & { backtesting: import("@/hooks/use-baby-api").BacktestDashboard | undefined }) {
+  if (!backtesting) return <DetailSheet open onClose={onClose} title="Backtesting Lab" icon={FlaskConical} iconColor="bg-blue-600"><DetailText>Loading...</DetailText></DetailSheet>;
+
+  return (
+    <DetailSheet open onClose={onClose} title="Backtesting Lab" icon={FlaskConical} iconColor="bg-blue-600">
+      <DetailRow label="Running" value={backtesting.runningTests} accent />
+      <DetailRow label="Completed" value={backtesting.completedTests} positive />
+      <DetailRow label="Queued" value={backtesting.queuedTests} />
+
+      {backtesting.bestStrategy && (
+        <DetailCard>
+          <p className="text-[9px] text-white/30 font-semibold uppercase tracking-wider mb-2">Best Strategy</p>
+          <DetailRow label="Name" value={backtesting.bestStrategy.name} accent />
+          <DetailRow label="Sharpe Ratio" value={backtesting.bestStrategy.sharpe.toFixed(2)} positive />
+          <DetailRow label="Win Rate" value={`${backtesting.bestStrategy.winRate}%`} />
+          <DetailRow label="Return" value={`+${backtesting.bestStrategy.returnPercent}%`} positive />
+        </DetailCard>
+      )}
+
+      {backtesting.recentResults?.map((r: BacktestResult) => (
+        <DetailCard key={r.id}>
+          <div className="flex items-center justify-between mb-1">
+            <span className="text-xs text-white font-bold">{r.config.name}</span>
+            <DetailBadge variant="success">{r.config.asset.toUpperCase()}</DetailBadge>
+          </div>
+          <div className="grid grid-cols-2 gap-x-4 gap-y-1 mt-2">
+            <DetailRow label="Trades" value={r.totalTrades} />
+            <DetailRow label="Win Rate" value={`${r.winRate}%`} />
+            <DetailRow label="Return" value={`$${r.totalReturn.toLocaleString()}`} positive={r.totalReturn > 0} />
+            <DetailRow label="Return %" value={`${r.totalReturnPercent > 0 ? "+" : ""}${r.totalReturnPercent}%`} positive={r.totalReturnPercent > 0} />
+            <DetailRow label="Max DD" value={`${r.maxDrawdown}%`} negative={r.maxDrawdown > 10} />
+            <DetailRow label="Sharpe" value={r.sharpeRatio.toFixed(2)} positive={r.sharpeRatio > 1.5} />
+            <DetailRow label="Profit Factor" value={r.profitFactor.toFixed(2)} />
+            <DetailRow label="Avg Hold" value={r.avgHoldTime} />
+            <DetailRow label="Best Trade" value={`$${r.largestWin.toLocaleString()}`} positive />
+            <DetailRow label="Worst Trade" value={`-$${Math.abs(r.largestLoss).toLocaleString()}`} negative />
+          </div>
+          {r.monthlyReturns?.length > 0 && (
+            <div className="mt-2">
+              <p className="text-[9px] text-white/25 mb-1">Monthly Returns</p>
+              <div className="flex flex-wrap gap-1">
+                {r.monthlyReturns.map((m, i) => (
+                  <span key={i} className={cn("text-[9px] px-1.5 py-0.5 rounded", m.returnPercent >= 0 ? "bg-emerald-500/10 text-emerald-400" : "bg-red-500/10 text-red-400")}>
+                    {m.month.slice(5)}: {m.returnPercent > 0 ? "+" : ""}{m.returnPercent}%
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+        </DetailCard>
+      ))}
+
+      <DetailCard>
+        <p className="text-[9px] text-white/30 font-semibold uppercase tracking-wider mb-2">Saved Configs</p>
+        {backtesting.savedConfigs?.map((c: any) => (
+          <div key={c.id} className="flex items-center justify-between py-1.5 border-b border-white/[0.03] last:border-0">
+            <div>
+              <span className="text-[11px] text-white/70 font-medium">{c.name}</span>
+              <p className="text-[9px] text-white/25">{c.asset} · {c.strategy.replace(/_/g, " ")}</p>
+            </div>
+            <DetailBadge variant={c.status === "completed" ? "success" : c.status === "queued" ? "warning" : "default"}>{c.status}</DetailBadge>
+          </div>
+        ))}
+      </DetailCard>
+    </DetailSheet>
+  );
+}
+
+export function PaperTradingPanel({ onClose, paperTrading }: PanelProps & { paperTrading: import("@/hooks/use-baby-api").PaperTradingDashboard | undefined }) {
+  if (!paperTrading) return <DetailSheet open onClose={onClose} title="Paper Trading" icon={TestTube} iconColor="bg-purple-600"><DetailText>Loading...</DetailText></DetailSheet>;
+
+  return (
+    <DetailSheet open onClose={onClose} title="Paper Trading" icon={TestTube} iconColor="bg-purple-600">
+      <DetailRow label="Status" value={paperTrading.enabled ? "ENABLED" : "DISABLED"} positive={paperTrading.enabled} accent />
+      <DetailRow label="Open Positions" value={paperTrading.openPositions} />
+      <DetailRow label="Total Paper Trades" value={paperTrading.totalPaperTrades} />
+      <DetailRow label="Win Rate" value={`${paperTrading.winRate}%`} positive={paperTrading.winRate > 60} />
+      <DetailRow label="Return" value={`$${paperTrading.totalReturn.toLocaleString()}`} positive={paperTrading.totalReturn > 0} />
+      <DetailRow label="Return %" value={`${paperTrading.totalReturnPercent >= 0 ? "+" : ""}${paperTrading.totalReturnPercent}%`} positive={paperTrading.totalReturnPercent >= 0} />
+      <DetailRow label="Max Drawdown" value={`${paperTrading.maxDrawdown}%`} />
+      <DetailRow label="Current Equity" value={`$${paperTrading.currentEquity.toLocaleString()}`} />
+
+      {paperTrading.comparisonToLive && (
+        <DetailCard>
+          <p className="text-[9px] text-white/30 font-semibold uppercase tracking-wider mb-2">Paper vs Live Comparison</p>
+          <DetailRow label="Paper Win Rate" value={`${paperTrading.comparisonToLive.paperWinRate}%`} />
+          <DetailRow label="Live Win Rate" value={`${paperTrading.comparisonToLive.liveWinRate}%`} />
+          <DetailRow label="Paper Return" value={`${paperTrading.comparisonToLive.paperReturn}%`} />
+          <DetailRow label="Live Return" value={`${paperTrading.comparisonToLive.liveReturn}%`} />
+          <DetailRow label="Divergence" value={`${paperTrading.comparisonToLive.divergence}%`} negative={paperTrading.comparisonToLive.divergence > 5} />
+          <p className="text-[9px] text-white/35 mt-2 italic">{paperTrading.comparisonToLive.notes}</p>
+        </DetailCard>
+      )}
+
+      {paperTrading.trades?.filter((t: PaperTrade) => t.status === "open").length > 0 && (
+        <DetailCard>
+          <p className="text-[9px] text-white/30 font-semibold uppercase tracking-wider mb-2">Open Positions</p>
+          {paperTrading.trades.filter((t: PaperTrade) => t.status === "open").map((t: PaperTrade) => (
+            <div key={t.id} className="py-2 border-b border-white/[0.03] last:border-0">
+              <div className="flex items-center justify-between mb-1">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs text-white font-bold">{t.asset.toUpperCase()}</span>
+                  <DetailBadge variant={t.direction === "long" ? "success" : "danger"}>{t.direction.toUpperCase()}</DetailBadge>
+                </div>
+                <span className={cn("text-xs font-bold", t.profitLoss >= 0 ? "text-emerald-400" : "text-red-400")}>
+                  {t.profitLoss >= 0 ? "+" : ""}${t.profitLoss.toLocaleString()}
+                </span>
+              </div>
+              <div className="grid grid-cols-2 gap-x-4 gap-y-0.5">
+                <DetailRow label="Entry" value={`$${t.entryPrice.toLocaleString()}`} />
+                <DetailRow label="Current" value={`$${t.currentPrice.toLocaleString()}`} />
+                <DetailRow label="Stop" value={`$${t.stopLoss.toLocaleString()}`} />
+                <DetailRow label="Target" value={`$${t.takeProfit.toLocaleString()}`} />
+                <DetailRow label="Mind Align" value={`${t.mindAlignment}%`} />
+                <DetailRow label="Slippage" value={`${t.slippage}%`} />
+              </div>
+              <p className="text-[9px] text-white/30 mt-1">{t.entryReason}</p>
+            </div>
+          ))}
+        </DetailCard>
+      )}
+
+      {paperTrading.trades?.filter((t: PaperTrade) => t.status === "closed").length > 0 && (
+        <DetailCard>
+          <p className="text-[9px] text-white/30 font-semibold uppercase tracking-wider mb-2">Recent Closed</p>
+          {paperTrading.trades.filter((t: PaperTrade) => t.status === "closed").slice(0, 5).map((t: PaperTrade) => (
+            <div key={t.id} className="flex items-center justify-between py-1.5 border-b border-white/[0.03] last:border-0">
+              <div>
+                <span className="text-[11px] text-white/70 font-medium">{t.asset.toUpperCase()} {t.direction}</span>
+                <p className="text-[9px] text-white/25">{t.exitReason}</p>
+              </div>
+              <span className={cn("text-[11px] font-bold", t.profitLoss >= 0 ? "text-emerald-400" : "text-red-400")}>
+                {t.profitLoss >= 0 ? "+" : ""}${t.profitLoss.toLocaleString()}
+              </span>
+            </div>
+          ))}
+        </DetailCard>
+      )}
+    </DetailSheet>
+  );
+}
+
+export function AuditLogPanel({ onClose, auditLog }: PanelProps & { auditLog: import("@/hooks/use-baby-api").AuditDashboard | undefined }) {
+  if (!auditLog) return <DetailSheet open onClose={onClose} title="Audit Trail" icon={ClipboardList} iconColor="bg-slate-600"><DetailText>Loading...</DetailText></DetailSheet>;
+
+  const severityColor = (s: string) => {
+    switch (s) {
+      case "critical": case "emergency": return "danger";
+      case "warning": return "warning";
+      default: return "default";
+    }
+  };
+
+  return (
+    <DetailSheet open onClose={onClose} title="Audit Trail" icon={ClipboardList} iconColor="bg-slate-600">
+      <DetailRow label="Total Entries" value={auditLog.totalEntries} accent />
+      <DetailRow label="Today" value={auditLog.todayEntries} />
+      <DetailRow label="Critical Events" value={auditLog.criticalEvents} negative={auditLog.criticalEvents > 0} />
+      <DetailRow label="Unacknowledged" value={auditLog.unacknowledged} negative={auditLog.unacknowledged > 0} />
+
+      <DetailCard>
+        <p className="text-[9px] text-white/30 font-semibold uppercase tracking-wider mb-2">Action Breakdown</p>
+        {auditLog.actionBreakdown?.map((a: any, i: number) => (
+          <div key={i} className="flex items-center justify-between py-1 border-b border-white/[0.03] last:border-0">
+            <span className="text-[11px] text-white/60">{a.action.replace(/_/g, " ")}</span>
+            <span className="text-[11px] text-white/40 font-bold">{a.count}</span>
+          </div>
+        ))}
+      </DetailCard>
+
+      {auditLog.entries?.map((e: AuditEntry) => (
+        <DetailCard key={e.id}>
+          <div className="flex items-center justify-between mb-1">
+            <div className="flex items-center gap-2">
+              <DetailBadge variant={severityColor(e.severity)}>{e.severity.toUpperCase()}</DetailBadge>
+              <span className="text-[9px] text-white/25">{e.actor}</span>
+            </div>
+            <span className="text-[9px] text-white/25">{timeAgo(e.timestamp)}</span>
+          </div>
+          <p className="text-[11px] text-white/80 font-medium mb-1">{e.summary}</p>
+          <p className="text-[9px] text-white/35">{e.details}</p>
+          <div className="flex items-center gap-3 mt-1.5">
+            {e.previousValue && <span className="text-[9px] text-white/25">{e.previousValue} → {e.newValue}</span>}
+            {e.reversible && <span className="text-[8px] text-amber-400/50 font-bold">REVERSIBLE</span>}
+            {!e.acknowledged && <span className="text-[8px] text-red-400/70 font-bold">UNREAD</span>}
+          </div>
+        </DetailCard>
+      ))}
+    </DetailSheet>
+  );
+}
+
+export function PerformanceReviewPanel({ onClose, perfReview }: PanelProps & { perfReview: import("@/hooks/use-baby-api").PerformanceReviewReport | undefined }) {
+  if (!perfReview) return <DetailSheet open onClose={onClose} title="Performance Review" icon={Award} iconColor="bg-amber-600"><DetailText>Loading...</DetailText></DetailSheet>;
+
+  return (
+    <DetailSheet open onClose={onClose} title="Performance Review" icon={Award} iconColor="bg-amber-600">
+      <div className="flex items-center justify-between mb-2">
+        <DetailRow label="Overall Grade" value={perfReview.overallGrade} accent />
+        <DetailRow label="Score" value={`${perfReview.overallScore}/100`} />
+      </div>
+      <DetailRow label="Compliance" value={`${perfReview.complianceScore}%`} positive={perfReview.complianceScore >= 95} />
+
+      <DetailCard>
+        <p className="text-[9px] text-white/30 font-semibold uppercase tracking-wider mb-2">Period Performance</p>
+        {perfReview.periodPerformance?.map((p: any, i: number) => (
+          <div key={i} className="flex items-center justify-between py-1.5 border-b border-white/[0.03] last:border-0">
+            <span className="text-[11px] text-white/70 font-medium w-24">{p.period}</span>
+            <span className="text-[9px] text-white/40">{p.trades} trades</span>
+            <span className="text-[9px] text-white/50">{p.winRate}% WR</span>
+            <span className={cn("text-[10px] font-bold", p.returnPercent >= 0 ? "text-emerald-400" : "text-red-400")}>
+              {p.returnPercent > 0 ? "+" : ""}{p.returnPercent}%
+            </span>
+          </div>
+        ))}
+      </DetailCard>
+
+      <DetailCard>
+        <p className="text-[9px] text-white/30 font-semibold uppercase tracking-wider mb-2">Asset Performance</p>
+        {perfReview.assetPerformance && Object.entries(perfReview.assetPerformance).map(([asset, data]: [string, any]) => (
+          <div key={asset} className="mb-2 pb-2 border-b border-white/[0.03] last:border-0">
+            <span className="text-xs text-white font-bold uppercase">{asset}</span>
+            <div className="grid grid-cols-2 gap-x-4 gap-y-0.5 mt-1">
+              <DetailRow label="Trades" value={data.trades} />
+              <DetailRow label="Win Rate" value={`${data.winRate}%`} />
+              <DetailRow label="Return" value={`${data.returnPercent > 0 ? "+" : ""}${data.returnPercent}%`} positive={data.returnPercent > 0} />
+              <DetailRow label="Avg Hold" value={data.avgHoldTime} />
+              <DetailRow label="Best" value={`$${data.bestTrade.toLocaleString()}`} positive />
+              <DetailRow label="Worst" value={`-$${Math.abs(data.worstTrade).toLocaleString()}`} negative />
+            </div>
+          </div>
+        ))}
+      </DetailCard>
+
+      <DetailCard>
+        <p className="text-[9px] text-white/30 font-semibold uppercase tracking-wider mb-2">Risk Metrics</p>
+        <DetailRow label="Max Drawdown" value={`${perfReview.riskMetrics.maxDrawdown}%`} />
+        <DetailRow label="Avg Drawdown" value={`${perfReview.riskMetrics.avgDrawdown}%`} />
+        <DetailRow label="Recovery Time" value={perfReview.riskMetrics.recoveryTime} />
+        <DetailRow label="Calmar Ratio" value={perfReview.riskMetrics.calmarRatio.toFixed(2)} positive={perfReview.riskMetrics.calmarRatio > 2} />
+        <DetailRow label="Sortino Ratio" value={perfReview.riskMetrics.sortinoRatio.toFixed(2)} positive={perfReview.riskMetrics.sortinoRatio > 2} />
+      </DetailCard>
+
+      <DetailCard>
+        <p className="text-[9px] text-white/30 font-semibold uppercase tracking-wider mb-2">Mind Performance Ranking</p>
+        {perfReview.mindPerformanceRanking?.map((m: any, i: number) => (
+          <div key={i} className="flex items-center justify-between py-1 border-b border-white/[0.03] last:border-0">
+            <span className="text-[11px] text-white/70">{m.name}</span>
+            <div className="flex gap-3">
+              <span className="text-[9px] text-white/40">{m.accuracy}% acc</span>
+              <span className="text-[9px] text-emerald-400/60">{m.contribution}% contrib</span>
+            </div>
+          </div>
+        ))}
+      </DetailCard>
+
+      {perfReview.strengthAreas?.length > 0 && (
+        <DetailCard>
+          <p className="text-[9px] text-white/30 font-semibold uppercase tracking-wider mb-2">Strengths</p>
+          {perfReview.strengthAreas.map((s: string, i: number) => (
+            <p key={i} className="text-[10px] text-emerald-400/60 py-0.5">+ {s}</p>
+          ))}
+        </DetailCard>
+      )}
+
+      {perfReview.weaknessAreas?.length > 0 && (
+        <DetailCard>
+          <p className="text-[9px] text-white/30 font-semibold uppercase tracking-wider mb-2">Weaknesses</p>
+          {perfReview.weaknessAreas.map((w: string, i: number) => (
+            <p key={i} className="text-[10px] text-red-400/60 py-0.5">- {w}</p>
+          ))}
+        </DetailCard>
+      )}
+
+      {perfReview.recommendations?.length > 0 && (
+        <DetailCard>
+          <p className="text-[9px] text-white/30 font-semibold uppercase tracking-wider mb-2">Recommendations</p>
+          {perfReview.recommendations.map((r: string, i: number) => (
+            <p key={i} className="text-[10px] text-amber-400/60 py-0.5">→ {r}</p>
+          ))}
+        </DetailCard>
+      )}
+    </DetailSheet>
+  );
+}
+
+export function LiveNewsPanel({ onClose, liveNews }: PanelProps & { liveNews: import("@/hooks/use-baby-api").LiveNewsFeed | undefined }) {
+  if (!liveNews) return <DetailSheet open onClose={onClose} title="Live Market News" icon={ExternalLink} iconColor="bg-teal-600"><DetailText>Loading...</DetailText></DetailSheet>;
+
+  const assetBadge = (asset: string) => {
+    switch (asset) {
+      case "gold": return "warning";
+      case "oil": return "danger";
+      case "both": return "default";
+      default: return "default";
+    }
+  };
+
+  return (
+    <DetailSheet open onClose={onClose} title="Live Market News" icon={ExternalLink} iconColor="bg-teal-600">
+      <DetailRow label="Total Articles" value={liveNews.total} accent />
+      <DetailRow label="Source" value={liveNews.source === "finnhub" ? "Finnhub Live" : "Fallback"} positive={liveNews.source === "finnhub"} />
+
+      {liveNews.items?.map((item: LiveNewsItem) => (
+        <DetailCard key={item.id}>
+          <div className="flex items-center justify-between mb-1">
+            <DetailBadge variant={assetBadge(item.relatedAsset)}>{item.relatedAsset.toUpperCase()}</DetailBadge>
+            <span className="text-[9px] text-white/25">{timeAgo(item.timestamp)}</span>
+          </div>
+          <p className="text-[11px] text-white/80 font-medium leading-snug mb-1">{item.headline}</p>
+          <p className="text-[9px] text-white/35 leading-relaxed">{item.summary}</p>
+          <div className="flex items-center gap-2 mt-1.5">
+            <span className="text-[9px] text-white/20">{item.source}</span>
+            {item.url && (item.url.startsWith("https://") || item.url.startsWith("http://")) && <a href={item.url} target="_blank" rel="noopener noreferrer" className="text-[9px] text-primary/60 hover:text-primary/80">Open →</a>}
+          </div>
         </DetailCard>
       ))}
     </DetailSheet>

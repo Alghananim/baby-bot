@@ -20,6 +20,12 @@ import mindEngineRouter from "./mind-engine";
 import riskEngineRouter from "./risk-engine";
 import memoryRouter from "./memory";
 import professorRouter from "./professor";
+import liveNewsRouter from "./live-news";
+import executionSafetyRouter from "./execution-safety";
+import backtestingRouter from "./backtesting";
+import paperTradingRouter from "./paper-trading";
+import auditLogRouter from "./audit-log";
+import performanceReviewRouter from "./performance-review";
 
 const router: IRouter = Router();
 
@@ -44,5 +50,11 @@ router.use(newsRouter);
 router.use(riskEngineRouter);
 router.use(memoryRouter);
 router.use(professorRouter);
+router.use(liveNewsRouter);
+router.use(executionSafetyRouter);
+router.use(backtestingRouter);
+router.use(paperTradingRouter);
+router.use(auditLogRouter);
+router.use(performanceReviewRouter);
 
 export default router;

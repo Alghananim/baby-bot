@@ -58,14 +58,15 @@ A premium, cute, single-screen AI trading companion for GOLD and OIL markets. Fe
 - **NEVER animate SVG cx/cy/r directly with Framer Motion** — use scale/rotate transforms on `<motion.g>` with explicit `transformOrigin`
 - **Mouth animation must be conditional**: static `<path>` when not speaking, `<motion.path>` when speaking — prevents undefined `d` attribute errors
 
-### iPhone-Style Icon Grid (22 Tiles)
-22 interactive icon tiles in a responsive grid (4 cols mobile, 5 cols tablet, 7 cols desktop, 8 cols large):
+### iPhone-Style Icon Grid (32 Tiles)
+32 interactive icon tiles in a responsive grid (4 cols mobile, 5 cols tablet, 7 cols desktop, 8 cols large):
 - **Row 1**: Mind (active/total), Health (%), Active (Live/Off), Trades (total + open), Wins (count + rate), Losses (total), Mood (state + calmness), Gold ($price)
-- **Row 2**: Oil ($price), Market (regime), Risk (danger %), Sources (integrity %), Alerts (count + unread), Status (current state), Profit (total return), Memory (lessons)
-- **Row 3**: Decision (last outcome), Refusals (count + blocks), Freeze (emergency state), Mode (execution mode), Command (quick actions), Analyze (decision pipeline)
+- **Row 2**: Oil ($price), News (high impact), Regime (market regime), Risk (danger %), Sources (integrity %), Alerts (count + unread), Status (current state), Profit (total return)
+- **Row 3**: Memory (lessons + patterns), Decision (last outcome), Refusals (count + blocks), Freeze (emergency state), Log (transparency events), Professor (pending reviews), Controls (owner room), Mode (execution mode)
+- **Row 4**: Command (quick actions), Analyze (decision pipeline), Exec Gate (execution safety), Backtest (completed + sharpe), Paper (open positions + WR), Audit (today entries + unread), Grade (overall grade + score), Feed (live news from Finnhub)
 
 ### Detail Bottom Sheets
-Each of the 22 icon tiles opens a `DetailSheet` — an accessible bottom sheet with:
+Each of the 32 icon tiles opens a `DetailSheet` — an accessible bottom sheet with:
 - `role="dialog"`, `aria-modal="true"`, `aria-labelledby` for title
 - Escape key dismissal + backdrop click close
 - Focus management (auto-focus close button, restore focus on close)
@@ -83,17 +84,19 @@ Each of the 22 icon tiles opens a `DetailSheet` — an accessible bottom sheet w
 - `BabyBot.tsx` — Full-body SVG character with mood system
 - `DetailSheet.tsx` — Accessible bottom sheet + detail display components
 - `HeartbeatIndicator.tsx` — Heartbeat pulse, BPM, last update indicators
-- `Home.tsx` — Main single-screen layout with all data hooks and 22 sheet panels
-- `hooks/use-baby-api.ts` — Custom typed hooks for heartbeat, decisions, refusals, system-health, emergency state
+- `Home.tsx` — Main single-screen layout (~410 lines) with all data hooks and 32 tile/panel mappings
+- `components/panels/index.tsx` — All 32 panel components extracted as named exports
+- `hooks/use-baby-api.ts` — 24 custom typed hooks (heartbeat, decisions, refusals, system-health, emergency, source-health, market-regime, news, mind-coordination, risk-engine, memory, professor, controls, transparency, live-news, execution-safety, backtesting, paper-trading, audit-log, performance-review)
 - `mock-data.ts` — Rich mock data for all 13 API data types
 
 ### Live Market Data Integration
 - **Finnhub API** (via `FINNHUB_API_KEY`): Live gold and oil prices derived from GLD and USO ETFs
 - **Service**: `artifacts/api-server/src/services/finnhub.ts` — cached quotes (30s TTL), graceful fallback to mock data
 - **ETF-to-Spot conversion**: GLD × 7.3 ≈ Gold spot, USO × 0.62 ≈ WTI Crude spot
+- **Live News**: `services/live-news.ts` — Finnhub general news endpoint (120s cache), asset classification (gold/oil/both/general), fallback to curated mock news
 - **Databento API** (`DATABENTO_API_KEY`): Available for future professional futures data integration
 
-### API Endpoints
+### API Endpoints (27 routes)
 Most endpoints serve rich mock data; `/api/market` serves **live prices** from Finnhub with mock data fallback:
 
 **Core Bot:**
@@ -104,16 +107,31 @@ Most endpoints serve rich mock data; `/api/market` serves **live prices** from F
 
 **Intelligence:**
 - `GET /api/minds` — All 12 AI mind modules
-- `GET /api/minds/:mindId` — Individual mind details
+- `GET /api/minds/coordination` — Mind coordination with consensus + conflicts
+- `GET /api/minds/engine/:mindId` — Individual mind engine details
 - `GET /api/decisions` — Decision state, history, pipeline stage
 - `GET /api/decisions/last` — Last decision with reasoning chain
 - `GET /api/refusals` — Refusal summary, active blocks, top reasons
 
 **Market:**
 - `GET /api/market` — Gold and oil market data (live Finnhub prices)
+- `GET /api/market/regime` — Market regime engine (trending/ranging/volatile for each asset)
 - `GET /api/trades` — Trades with filtering by status/asset
 - `GET /api/sources` — Data source trust levels
+- `GET /api/sources/health` — Source intelligence with trust scoring + conflict detection
 - `GET /api/alerts` — Categorized alerts
+- `GET /api/news` — News intelligence with sentiment analysis
+- `GET /api/news/live` — Live news from Finnhub API with asset classification
+
+**Risk & Execution:**
+- `GET /api/risk` — Multi-dimension risk report with positions + safety checks
+- `GET /api/execution/safety` — Execution safety gate status, pre-trade checks, circuit breakers
+
+**Phase 4 Systems:**
+- `GET /api/backtesting` — Backtesting dashboard with results, configs, best strategy
+- `GET /api/paper-trading` — Paper trading dashboard with positions, comparison to live
+- `GET /api/audit` — Audit trail with severity levels, action breakdown, acknowledgement
+- `GET /api/performance/review` — Performance review with grades, period analysis, mind ranking, recommendations
 
 **System:**
 - `GET /api/heartbeat` — System pulse, BPM, data freshness, connection health
@@ -127,13 +145,28 @@ Most endpoints serve rich mock data; `/api/market` serves **live prices** from F
 - `GET /api/emergency/state` — Emergency state
 - `POST /api/emergency/freeze` — Activate freeze
 - `POST /api/emergency/unfreeze` — Deactivate freeze
+- `GET /api/memory` — Memory system with lessons, patterns, drift detection
+- `GET /api/professor` — Professor mode with reviews, guardrails, auto-learn scope
 
-### Backend Services
+### Backend Services (13 services)
 - `services/finnhub.ts` — Live market data from Finnhub (GLD/USO ETF proxy with caching)
+- `services/live-news.ts` — Live news from Finnhub with asset classification + fallback
 - `services/heartbeat.ts` — System pulse tracking, data freshness, connection health
 - `services/decisions.ts` — Decision history with reasoning chains and scoring
 - `services/refusals.ts` — Refusal intelligence with active blocks and accuracy tracking
 - `services/system-health.ts` — Multi-dimensional health checks across 7 system dimensions
+- `services/source-intelligence.ts` — Source profiles, trust scoring, conflict detection
+- `services/market-regime.ts` — Market regime engine (trending/ranging/volatile per asset)
+- `services/news-intelligence.ts` — News feed with sentiment analysis
+- `services/mind-engine.ts` — 12-Mind profiles with coordination + consensus
+- `services/risk-engine.ts` — Multi-dimension risk analysis with positions + safety
+- `services/memory-system.ts` — Lessons, patterns, drift detection, calibration
+- `services/professor-mode.ts` — Professor review queue, guardrails, auto-learn scope
+- `services/execution-safety.ts` — Pre-trade checks, circuit breakers, execution gate
+- `services/backtesting.ts` — Backtest configs, results, strategy comparison
+- `services/paper-trading.ts` — Paper trading positions, paper vs live comparison
+- `services/audit-log.ts` — Audit trail with severity, actor, reversibility tracking
+- `services/performance-review.ts` — Performance grades, period analysis, mind ranking
 
 ## TypeScript & Composite Projects
 

@@ -520,3 +520,234 @@ export function useTransparency() {
     refetchInterval: 30000,
   });
 }
+
+export interface LiveNewsItem {
+  id: string;
+  timestamp: string;
+  headline: string;
+  source: string;
+  summary: string;
+  url: string;
+  category: string;
+  relatedAsset: "gold" | "oil" | "both" | "general";
+  image?: string;
+}
+
+export interface LiveNewsFeed {
+  items: LiveNewsItem[];
+  total: number;
+  source: "finnhub" | "fallback";
+}
+
+export function useLiveNews() {
+  return useQuery<LiveNewsFeed>({
+    queryKey: ["live-news"],
+    queryFn: () => apiFetch<LiveNewsFeed>("/news/live"),
+    refetchInterval: 120000,
+  });
+}
+
+export interface PreTradeCheck {
+  name: string;
+  passed: boolean;
+  required: boolean;
+  detail: string;
+  checkedAt: string;
+}
+
+export interface CircuitBreaker {
+  name: string;
+  triggered: boolean;
+  threshold: string;
+  current: string;
+}
+
+export interface ExecutionSafetyReport {
+  timestamp: string;
+  gateStatus: "open" | "soft_block" | "hard_block" | "frozen";
+  overallSafe: boolean;
+  preTradeChecks: PreTradeCheck[];
+  slippageEstimate: number;
+  spreadCurrent: number;
+  spreadThreshold: number;
+  liquidityDepth: number;
+  liquidityMinimum: number;
+  executionLatencyMs: number;
+  maxAcceptableLatencyMs: number;
+  recentExecutionQuality: number;
+  orderTypes: { type: string; available: boolean; recommended: boolean }[];
+  circuitBreakers: CircuitBreaker[];
+  lastExecutionTime: string;
+  totalExecutionsToday: number;
+  failedExecutionsToday: number;
+}
+
+export function useExecutionSafety() {
+  return useQuery<ExecutionSafetyReport>({
+    queryKey: ["execution-safety"],
+    queryFn: () => apiFetch<ExecutionSafetyReport>("/execution/safety"),
+    refetchInterval: 15000,
+  });
+}
+
+export interface BacktestResult {
+  id: string;
+  config: { id: string; name: string; strategy: string; asset: string; startDate: string; endDate: string; initialCapital: number; riskPerTrade: number; status: string };
+  completedAt: string;
+  totalTrades: number;
+  winRate: number;
+  totalReturn: number;
+  totalReturnPercent: number;
+  maxDrawdown: number;
+  sharpeRatio: number;
+  profitFactor: number;
+  avgWin: number;
+  avgLoss: number;
+  largestWin: number;
+  largestLoss: number;
+  avgHoldTime: string;
+  monthlyReturns: { month: string; returnPercent: number }[];
+  equityCurve: { date: string; equity: number }[];
+}
+
+export interface BacktestDashboard {
+  timestamp: string;
+  runningTests: number;
+  completedTests: number;
+  queuedTests: number;
+  recentResults: BacktestResult[];
+  savedConfigs: { id: string; name: string; strategy: string; asset: string; startDate: string; endDate: string; initialCapital: number; riskPerTrade: number; status: string }[];
+  bestStrategy: { name: string; sharpe: number; winRate: number; returnPercent: number } | null;
+}
+
+export function useBacktesting() {
+  return useQuery<BacktestDashboard>({
+    queryKey: ["backtesting"],
+    queryFn: () => apiFetch<BacktestDashboard>("/backtesting"),
+    refetchInterval: 30000,
+  });
+}
+
+export interface PaperTrade {
+  id: string;
+  asset: "gold" | "oil";
+  direction: "long" | "short";
+  size: number;
+  entryPrice: number;
+  currentPrice: number;
+  stopLoss: number;
+  takeProfit: number;
+  profitLoss: number;
+  profitLossPercent: number;
+  status: "open" | "closed" | "cancelled";
+  entryTime: string;
+  exitTime?: string;
+  exitPrice?: number;
+  entryReason: string;
+  exitReason?: string;
+  mindAlignment: number;
+  slippage: number;
+}
+
+export interface PaperTradingDashboard {
+  timestamp: string;
+  enabled: boolean;
+  totalPaperTrades: number;
+  openPositions: number;
+  closedPositions: number;
+  winRate: number;
+  totalReturn: number;
+  totalReturnPercent: number;
+  paperCapital: number;
+  currentEquity: number;
+  maxDrawdown: number;
+  trades: PaperTrade[];
+  comparisonToLive: {
+    paperWinRate: number;
+    liveWinRate: number;
+    paperReturn: number;
+    liveReturn: number;
+    divergence: number;
+    notes: string;
+  };
+}
+
+export function usePaperTrading() {
+  return useQuery<PaperTradingDashboard>({
+    queryKey: ["paper-trading"],
+    queryFn: () => apiFetch<PaperTradingDashboard>("/paper-trading"),
+    refetchInterval: 15000,
+  });
+}
+
+export type AuditAction = "trade_entry" | "trade_exit" | "config_change" | "mode_change" | "emergency_action" | "source_change" | "mind_override" | "learning_event" | "risk_adjustment" | "system_event";
+
+export interface AuditEntry {
+  id: string;
+  timestamp: string;
+  action: AuditAction;
+  severity: "info" | "warning" | "critical" | "emergency";
+  actor: "system" | "bot" | "owner" | "professor";
+  summary: string;
+  details: string;
+  affectedAssets: string[];
+  previousValue?: string;
+  newValue?: string;
+  reversible: boolean;
+  acknowledged: boolean;
+}
+
+export interface AuditDashboard {
+  timestamp: string;
+  totalEntries: number;
+  todayEntries: number;
+  criticalEvents: number;
+  unacknowledged: number;
+  entries: AuditEntry[];
+  actionBreakdown: { action: AuditAction; count: number }[];
+}
+
+export function useAuditLog() {
+  return useQuery<AuditDashboard>({
+    queryKey: ["audit-log"],
+    queryFn: () => apiFetch<AuditDashboard>("/audit"),
+    refetchInterval: 30000,
+  });
+}
+
+export interface PeriodPerformance {
+  period: string;
+  trades: number;
+  winRate: number;
+  totalReturn: number;
+  returnPercent: number;
+  maxDrawdown: number;
+  sharpeRatio: number;
+  profitFactor: number;
+}
+
+export interface PerformanceReviewReport {
+  timestamp: string;
+  overallGrade: string;
+  overallScore: number;
+  periodPerformance: PeriodPerformance[];
+  assetPerformance: {
+    gold: { trades: number; winRate: number; returnPercent: number; bestTrade: number; worstTrade: number; avgHoldTime: string };
+    oil: { trades: number; winRate: number; returnPercent: number; bestTrade: number; worstTrade: number; avgHoldTime: string };
+  };
+  strengthAreas: string[];
+  weaknessAreas: string[];
+  recommendations: string[];
+  riskMetrics: { maxDrawdown: number; avgDrawdown: number; recoveryTime: string; riskAdjustedReturn: number; calmarRatio: number; sortinoRatio: number };
+  mindPerformanceRanking: { name: string; accuracy: number; contribution: number }[];
+  complianceScore: number;
+  complianceDetails: string[];
+}
+
+export function usePerformanceReview() {
+  return useQuery<PerformanceReviewReport>({
+    queryKey: ["performance-review"],
+    queryFn: () => apiFetch<PerformanceReviewReport>("/performance/review"),
+    refetchInterval: 60000,
+  });
+}

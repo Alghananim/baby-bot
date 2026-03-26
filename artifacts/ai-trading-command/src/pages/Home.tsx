@@ -10,6 +10,7 @@ import {
   useDecisions, useRefusals, useSystemHealth, useEmergencyState, useEmergencyFreeze, useEmergencyUnfreeze,
   useSourceHealth, useMarketRegime, useNewsFeed, useMindCoordination, useRiskEngine, useMemory, useProfessor,
   useControls, useTransparency,
+  useLiveNews, useExecutionSafety, useBacktesting, usePaperTrading, useAuditLog, usePerformanceReview,
 } from "@/hooks/use-baby-api";
 import {
   MOCK_BOT_STATE, MOCK_PERFORMANCE, MOCK_MINDS, MOCK_MARKET_DATA,
@@ -21,6 +22,8 @@ import {
   AlertsPanel, StatusPanel, ProfitPanel, MemoryPanel, LastDecisionPanel,
   WhyNoTradePanel, FreezePanel, ModePanel, CommandPanel, AnalyzePanel,
   NewsPanel, TransparencyPanel, ControlsPanel, ProfessorPanel,
+  ExecutionSafetyPanel, BacktestingPanel, PaperTradingPanel,
+  AuditLogPanel, PerformanceReviewPanel, LiveNewsPanel,
 } from "@/components/panels";
 import {
   Brain, Heart, Activity, ArrowUpDown, TrendingUp, TrendingDown,
@@ -29,6 +32,7 @@ import {
   Coins, Droplets, Terminal, FileCheck, ShieldOff,
   Snowflake, SlidersHorizontal, BarChart3,
   Newspaper, ScrollText, Settings, GraduationCap,
+  Lock, FlaskConical, TestTube, ClipboardList, Award, ExternalLink,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
@@ -122,6 +126,12 @@ export default function Home() {
   const { data: professor } = useProfessor();
   const { data: controls } = useControls();
   const { data: transparency } = useTransparency();
+  const { data: liveNews } = useLiveNews();
+  const { data: executionSafety } = useExecutionSafety();
+  const { data: backtesting } = useBacktesting();
+  const { data: paperTrading } = usePaperTrading();
+  const { data: auditLog } = useAuditLog();
+  const { data: perfReview } = usePerformanceReview();
 
   const isFrozen = emergencyState?.isFrozen ?? false;
 
@@ -228,6 +238,12 @@ export default function Home() {
     { id: "mode", icon: SlidersHorizontal, label: "Mode", value: modeLabelMap[bot.operationalMode] ?? bot.operationalMode, color: "bg-violet-600", sub: "execution", botMood: "confident" },
     { id: "command", icon: Terminal, label: "Command", value: "⌘", color: "bg-pink-600", sub: "actions", botMood: "confident" },
     { id: "analyze", icon: BarChart3, label: "Analyze", value: decisions?.currentStage ? stageLabel(decisions.currentStage).split(" ")[0] : "—", color: "bg-blue-600", sub: `${decisions?.pendingSetups ?? 0} setup${(decisions?.pendingSetups ?? 0) !== 1 ? "s" : ""}`, botMood: "analyzing" },
+    { id: "execSafety", icon: Lock, label: "Exec Gate", value: executionSafety?.gateStatus === "open" ? "Open" : executionSafety?.gateStatus?.replace(/_/g, " ") ?? "—", color: executionSafety?.overallSafe ? "bg-emerald-600" : "bg-red-600", sub: `${executionSafety?.recentExecutionQuality ?? 0}% quality`, botMood: "analyzing" },
+    { id: "backtest", icon: FlaskConical, label: "Backtest", value: `${backtesting?.completedTests ?? 0}`, color: "bg-blue-700", sub: backtesting?.bestStrategy ? `${backtesting.bestStrategy.sharpe.toFixed(1)} SR` : "none", botMood: "thinking" },
+    { id: "paperTrade", icon: TestTube, label: "Paper", value: `${paperTrading?.openPositions ?? 0} open`, color: "bg-purple-600", sub: `${paperTrading?.winRate?.toFixed(0) ?? 0}% WR`, botMood: "analyzing" },
+    { id: "audit", icon: ClipboardList, label: "Audit", value: `${auditLog?.todayEntries ?? 0}`, color: auditLog?.unacknowledged ? "bg-amber-600" : "bg-slate-600", sub: `${auditLog?.unacknowledged ?? 0} unread`, botMood: "analyzing" },
+    { id: "perfReview", icon: Award, label: "Grade", value: perfReview?.overallGrade ?? "—", color: "bg-amber-500", sub: `${perfReview?.overallScore ?? 0}/100`, botMood: "confident" },
+    { id: "liveNews", icon: ExternalLink, label: "Feed", value: `${liveNews?.total ?? 0}`, color: "bg-teal-600", sub: liveNews?.source === "finnhub" ? "live" : "fallback", botMood: "analyzing" },
   ];
 
   const renderPanel = () => {
@@ -258,6 +274,12 @@ export default function Home() {
       case "transparency": return <TransparencyPanel onClose={closeSheet} transparency={transparency} />;
       case "controls": return <ControlsPanel onClose={closeSheet} controls={controls} bot={bot} />;
       case "professor": return <ProfessorPanel onClose={closeSheet} professor={professor} />;
+      case "execSafety": return <ExecutionSafetyPanel onClose={closeSheet} executionSafety={executionSafety} />;
+      case "backtest": return <BacktestingPanel onClose={closeSheet} backtesting={backtesting} />;
+      case "paperTrade": return <PaperTradingPanel onClose={closeSheet} paperTrading={paperTrading} />;
+      case "audit": return <AuditLogPanel onClose={closeSheet} auditLog={auditLog} />;
+      case "perfReview": return <PerformanceReviewPanel onClose={closeSheet} perfReview={perfReview} />;
+      case "liveNews": return <LiveNewsPanel onClose={closeSheet} liveNews={liveNews} />;
       default: return null;
     }
   };
