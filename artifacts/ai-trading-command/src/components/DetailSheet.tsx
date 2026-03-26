@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { X } from "lucide-react";
+import { useEffect, useRef, useCallback } from "react";
 
 interface DetailSheetProps {
   open: boolean;
@@ -11,6 +12,24 @@ interface DetailSheetProps {
 }
 
 export function DetailSheet({ open, onClose, title, icon: Icon, iconColor, children }: DetailSheetProps) {
+  const closeRef = useRef<HTMLButtonElement | null>(null);
+  const previousFocus = useRef<HTMLElement | null>(null);
+
+  const handleKeyDown = useCallback((e: KeyboardEvent) => {
+    if (e.key === "Escape") onClose();
+  }, [onClose]);
+
+  useEffect(() => {
+    if (open) {
+      previousFocus.current = document.activeElement as HTMLElement;
+      document.addEventListener("keydown", handleKeyDown);
+      setTimeout(() => closeRef.current?.focus(), 100);
+      return () => { document.removeEventListener("keydown", handleKeyDown); };
+    }
+    previousFocus.current?.focus();
+    return undefined;
+  }, [open, handleKeyDown]);
+
   if (!open) return null;
 
   return (
@@ -21,8 +40,12 @@ export function DetailSheet({ open, onClose, title, icon: Icon, iconColor, child
         exit={{ opacity: 0 }}
         className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm"
         onClick={onClose}
+        aria-hidden="true"
       />
       <motion.div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="detail-sheet-title"
         initial={{ y: "100%" }}
         animate={{ y: 0 }}
         exit={{ y: "100%" }}
@@ -41,9 +64,10 @@ export function DetailSheet({ open, onClose, title, icon: Icon, iconColor, child
             <div className={`w-9 h-9 rounded-2xl flex items-center justify-center ${iconColor}`}>
               <Icon className="w-4 h-4 text-white" />
             </div>
-            <h2 className="font-display font-bold text-lg text-white">{title}</h2>
+            <h2 id="detail-sheet-title" className="font-display font-bold text-lg text-white">{title}</h2>
           </div>
           <button
+            ref={closeRef}
             onClick={onClose}
             aria-label="Close details"
             className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center hover:bg-white/10 transition-colors"

@@ -188,7 +188,7 @@ export default function Home() {
             initial={{ opacity: 0, scale: 0.85 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            className="w-36 h-52 sm:w-40 sm:h-56 md:w-48 md:h-64"
+            className="w-32 h-48 sm:w-36 sm:h-52 md:w-44 md:h-64"
           >
             <BabyBot mood={mood} speaking={askMutation.isPending} className="w-full h-full" />
           </motion.div>
