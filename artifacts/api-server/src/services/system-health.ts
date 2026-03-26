@@ -96,7 +96,7 @@ export function getSystemHealth(): SystemHealthReport {
       { name: "API Server", status: "ok", value: "Running" },
       { name: "Database", status: "ok", value: "Connected" },
       { name: "Memory Usage", status: "ok", value: `${Math.round(process.memoryUsage().heapUsed / 1024 / 1024)}MB` },
-      { name: "Uptime", status: "ok", value: `${Math.floor((Date.now() - (globalThis as any).__startTime ?? Date.now()) / 60000)}m`, detail: "Since last restart" },
+      { name: "Uptime", status: "ok", value: `${Math.floor((Date.now() - ((globalThis as any).__startTime ?? Date.now())) / 60000)}m`, detail: "Since last restart" },
     ]),
   ];
 

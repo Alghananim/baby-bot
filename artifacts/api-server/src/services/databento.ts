@@ -63,7 +63,7 @@ async function fetchFuturesOHLCV(symbol: string): Promise<DatabentoCandleRaw[]> 
         "Content-Type": "application/x-www-form-urlencoded",
       },
       body: params.toString(),
-      signal: AbortSignal.timeout(12000),
+      signal: AbortSignal.timeout(8000),
     });
 
     if (!resp.ok) {
@@ -84,7 +84,11 @@ async function fetchFuturesOHLCV(symbol: string): Promise<DatabentoCandleRaw[]> 
     cache.set(cacheKey, { data: records, fetchedAt: Date.now() });
     return records;
   } catch (err) {
-    console.error(`Databento ${symbol} fetch error:`, err);
+    const errMsg = err instanceof Error ? err.message : String(err);
+    const isTimeout = errMsg.includes("timeout") || errMsg.includes("abort");
+    if (!isTimeout) {
+      console.error(`Databento ${symbol} fetch error:`, errMsg);
+    }
     return cached?.data ?? [];
   }
 }
