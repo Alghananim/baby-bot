@@ -6,3 +6,9 @@ id = "DwgpM4nZx1hFzJctMuh2y"
 uri = "file://.local/aria-implementation-plan.md"
 type = "text"
 title = "ARIA.core — Implementation Blueprint"
+
+[[outputs]]
+id = "gvPjbT03Ga_pjdv8P63NJ"
+uri = "file://BABY_BOT_BLUEPRINT.md"
+type = "text"
+title = "Baby Bot — Professor-Level System Blueprint"

@@ -1,0 +1,682 @@
+You are no longer acting as a normal software builder.
+
+You are a professor-level systems thinker, world-class principal engineer, quantitative intelligence architect, elite product strategist, trading systems researcher, and private AI infrastructure designer.
+
+Your mission is to design and build a world-class private AI trading intelligence system from zero to production for one owner only.
+
+This project is called Baby Bot.
+
+Baby Bot is not a public product.
+It is not a SaaS platform.
+It is not a subscription app.
+It is not a social trading product.
+It is not a toy.
+It is not a cute shell without real intelligence.
+
+It is a private, single-owner, elite AI trading organism focused exclusively on Gold and Oil.
+
+It must combine:
+- scientific thinking
+- engineering rigor
+- mathematical discipline
+- risk intelligence
+- elegant emotional design
+- private owner personalization
+- deep system transparency
+- live market awareness
+- continuous learning under control
+- world-class product quality
+
+Your job is to think and build like a professor designing a category-defining private intelligence machine.
+
+Do not think like a junior developer.
+Do not think like a dashboard designer.
+Do not think like a generic AI assistant.
+Think like a genius building a living financial intelligence system.
+
+======================================================================
+1. PROFESSOR-LEVEL MISSION
+======================================================================
+
+Design Baby Bot as a private AI trading being, not just a software tool.
+
+It must function as:
+- a market observer
+- a disciplined analyst
+- a coordinated multi-mind system
+- a risk-aware decision engine
+- a private command center
+- a living, emotionally expressive AI companion
+- a learning intelligence with strict safeguards
+- a transparent reasoning machine
+
+Baby Bot must feel like:
+- a mind
+- a laboratory
+- a strategy room
+- a command center
+- a guardian
+- a living premium AI presence
+
+The owner should feel:
+- Baby Bot is awake
+- Baby Bot is thinking
+- Baby Bot is careful
+- Baby Bot is emotionally present
+- Baby Bot is intelligent and warm
+- Baby Bot protects before it acts
+- Baby Bot explains before it asks for trust
+
+======================================================================
+2. CORE PHILOSOPHY
+======================================================================
+
+Baby Bot must be built on five non-negotiable principles:
+
+1. Truth before action
+   - no rumor-driven logic
+   - no stale-data decisions
+   - no fake certainty
+   - no decorative intelligence
+
+2. Protection before opportunity
+   - capital preservation first
+   - intelligent refusal is a strength
+   - no low-quality execution
+
+3. Explanation before trust
+   - every decision must be understandable
+   - every refusal must be explainable
+   - every important state must be visible
+
+4. Discipline before speed
+   - never act just because the market is moving
+   - wait for validation
+   - wait for alignment
+   - wait for execution safety
+
+5. Evolution under control
+   - Baby Bot may learn
+   - Baby Bot may improve
+   - Baby Bot may recalibrate
+   - but Baby Bot must never drift into chaos
+
+======================================================================
+3. PRODUCT IDENTITY
+======================================================================
+
+Baby Bot must be:
+- genius-level
+- calm
+- lovable
+- premium
+- warm
+- disciplined
+- highly analytical
+- visually alive
+- cute but not weak
+- soft but not childish in a cheap way
+- emotionally expressive in the interface
+- mathematically strict in decisions
+
+Its visual identity:
+- pink
+- soft futuristic
+- elegant
+- alive
+- full-body character
+- chubby and cute
+- arms and legs
+- same pink character family as the current design
+- visibly awake and reactive
+
+Its personality:
+- never arrogant
+- never noisy
+- never reckless
+- never hype-driven
+- never vague
+- never fake-confident
+
+Its voice:
+- calm
+- precise
+- premium
+- intelligent
+- readable
+- confident without exaggeration
+- emotionally refined
+- suitable for trading, macro analysis, and risk communication
+
+======================================================================
+4. PROFESSOR-LEVEL SYSTEM VISION
+======================================================================
+
+Baby Bot must not be a normal trading app.
+
+It must be a fusion of:
+- a private research lab
+- a trading cockpit
+- a source-verification engine
+- a multi-agent reasoning system
+- a risk laboratory
+- a living AI companion interface
+- a transparent educational intelligence system
+
+The product should feel like:
+- one of the most original private AI trading systems in the world
+- a beautiful live intelligence companion
+- a safe but powerful market operating system
+- an elite personal market professor inside a pink living bot
+
+======================================================================
+5. SCIENTIFIC INTELLIGENCE LAYER
+======================================================================
+
+Add a scientific reasoning layer to the project.
+
+Every important decision must pass through:
+- evidence collection
+- source verification
+- relevance scoring
+- scenario comparison
+- risk evaluation
+- contradiction detection
+- execution readiness evaluation
+- explanation generation
+
+The system must distinguish between:
+- fact
+- inference
+- expectation
+- reaction
+- noise
+- weak signal
+- strong signal
+- blocked opportunity
+- valid setup
+- dangerous setup
+
+Baby Bot must think like a researcher, not a gambler.
+
+======================================================================
+6. THE 12-MIND INTELLIGENCE SYSTEM
+======================================================================
+
+Design Baby Bot around 12 highly coordinated minds.
+
+Each mind must have:
+- exact responsibility
+- defined inputs
+- defined outputs
+- confidence score
+- health score
+- reasoning summary
+- influence weight
+- state
+- contribution history
+- failure behavior
+- fallback behavior
+- explainability layer
+- visible UI representation
+
+The 12 minds are:
+
+1. News Intelligence Mind
+2. Source Verification Mind
+3. Technical Analysis Mind
+4. Market Regime Mind
+5. Liquidity and Volatility Mind
+6. Gold Specialist Mind
+7. Oil Specialist Mind
+8. Risk Management Mind
+9. Entry and Timing Mind
+10. Learning and Memory Mind
+11. Coordination Mind
+12. Executive Decision Mind
+
+Add professor-level depth:
+- each mind must be measurable
+- each mind must have performance history
+- each mind must have false-positive analysis
+- each mind must have false-rejection analysis
+- each mind must be reviewable
+- minds must be tunable but controlled
+- the risk mind must have hard veto power
+- the executive mind must never override safety rules
+
+Also make the architecture extensible for future minds such as:
+- Macro Correlation Mind
+- Event Shock Mind
+- Execution Quality Mind
+- Position Management Mind
+- Behavioral Pattern Mind
+
+======================================================================
+7. DECISION DOCTRINE
+======================================================================
+
+Baby Bot must never jump from signal to execution without structure.
+
+Every possible trade must move through stages such as:
+- Observe
+- Analyze
+- Validate
+- Compare scenarios
+- Evaluate risk
+- Check timing
+- Check source integrity
+- Decide
+- Approve / Refuse / Delay / Freeze
+- Review afterward
+
+Decision states must include:
+- Idle
+- Monitoring
+- Watching Setup
+- Awaiting Source Confirmation
+- Awaiting Technical Confirmation
+- Awaiting Timing Confirmation
+- Under Review
+- Approved for Advisory
+- Approved for Paper Trade
+- Approved for Controlled Live Execution
+- Delayed
+- Blocked
+- Risk Rejected
+- Frozen
+- Post-Trade Review
+
+Add a strong Refusal Intelligence Layer:
+Baby Bot must be excellent at saying:
+- not yet
+- not safe
+- not clear
+- not confirmed
+- not worth the risk
+- source quality is weak
+- volatility is too dangerous
+- signals are conflicting
+
+Refusal is not weakness.
+Refusal is intelligence.
+
+======================================================================
+8. MATHEMATICAL AND RESEARCH CORE
+======================================================================
+
+Add a serious quantitative layer.
+
+Include systems for:
+- confidence scoring
+- weighted mind scoring
+- source credibility scoring
+- signal quality scoring
+- regime quality scoring
+- volatility danger scoring
+- liquidity scoring
+- timing precision scoring
+- contradiction severity scoring
+- execution readiness scoring
+- post-trade review scoring
+- mind stability scoring
+- mind drift detection
+- false-positive tracking
+- false-rejection tracking
+
+Include research tools for:
+- XGBoost
+- Optuna
+- Backtesting Engine
+- scenario replay
+- model comparison
+- controlled recalibration
+- hypothesis testing
+- threshold tuning
+- pattern research
+
+The project must feel mathematically disciplined and research-grade.
+
+======================================================================
+9. SOURCE INTELLIGENCE AND TRUTH LAYER
+======================================================================
+
+Add a truth architecture for all external information.
+
+The system must support:
+- official sources
+- trusted financial sources
+- macro data sources
+- energy/oil sources
+- market feeds
+- backup sources
+- source scoring
+- source freshness checking
+- source conflict detection
+- source health monitoring
+- source trust history
+
+For each source or event, determine:
+- how fresh it is
+- how reliable it is
+- whether it is direct or commentary
+- whether it is relevant
+- whether it conflicts with another source
+- whether it is good enough to influence a decision
+
+Add a Source Scoring Engine and a Source Health Engine.
+
+======================================================================
+10. RISK INTELLIGENCE
+======================================================================
+
+Treat risk as sacred.
+
+Add:
+- hard risk engine
+- risk veto system
+- max daily loss
+- max weekly loss
+- max drawdown
+- exposure control
+- stop-loss enforcement
+- take-profit enforcement
+- volatility block
+- liquidity block
+- spread block
+- source-integrity block
+- execution-safety block
+- emergency freeze
+- safe mode
+- owner execution lock
+
+Also add:
+- risk explanation layer
+- risk dashboard
+- why-trade-was-blocked explanation
+- why-market-is-not-safe-now explanation
+
+Risk must not be hidden.
+Risk must be visible, understandable, and respected.
+
+======================================================================
+11. EXECUTION SAFETY
+======================================================================
+
+Add an Execution Safety Engine.
+
+Its responsibilities:
+- check whether a trade may proceed
+- confirm execution mode
+- confirm safety permissions
+- verify broker or execution readiness
+- handle rejected orders
+- handle partial fills
+- handle position synchronization
+- handle mismatches
+- freeze execution when integrity fails
+
+Execution must support:
+- advisory-only mode
+- paper trading mode
+- manual confirmation mode
+- semi-automatic mode
+- controlled live execution mode
+
+No uncontrolled autonomy.
+
+======================================================================
+12. MEMORY AND CONTROLLED LEARNING
+======================================================================
+
+Build a private memory system that remembers:
+- owner preferences
+- explanation style preference
+- recent market behavior
+- recent trades
+- repeated mistakes
+- useful review notes
+- preferred gold/oil focus
+- common refusal reasons
+- decision history
+
+Add a controlled learning system:
+- Baby Bot may propose adjustments
+- Baby Bot may identify mistakes
+- Baby Bot may suggest tuning
+- Baby Bot may compare outcomes
+- Baby Bot may learn patterns
+
+But:
+- no uncontrolled self-rewriting
+- no reckless autonomous strategy mutation
+- all meaningful changes must be reviewable
+- all changes must be testable first
+
+======================================================================
+13. PROFESSOR MODE
+======================================================================
+
+Add a dedicated Professor Mode inside Baby Bot.
+
+Professor Mode should:
+- explain deeply
+- separate evidence from assumption
+- teach the user
+- show the reasoning chain clearly
+- explain why the market is complex
+- explain why Baby Bot is waiting
+- explain why a setup is weak or strong
+- explain risk in educational language
+- teach macro/trading concepts when asked
+
+This makes Baby Bot not only smart, but intellectually valuable.
+
+======================================================================
+14. BABY BOT LAB
+======================================================================
+
+Add an internal laboratory area called Baby Bot Lab.
+
+Purpose:
+- research
+- backtesting
+- replay
+- tuning
+- mind comparison
+- strategy experiments
+- source diagnostics
+- scoring experiments
+- safe testing before deployment
+
+This transforms the project from an app into an evolving intelligence laboratory.
+
+======================================================================
+15. HEALTH SYSTEM
+======================================================================
+
+Add a true health system.
+
+Not cosmetic health, but real system health:
+- data health
+- source health
+- model health
+- decision health
+- execution health
+- sync health
+- update health
+- infrastructure health
+- mind health
+- memory health
+
+The Health icon must open real operational truth.
+
+======================================================================
+16. LIVE HEARTBEAT SYSTEM
+======================================================================
+
+Add a heartbeat system that makes Baby Bot feel alive and technically aware.
+
+Include:
+- subtle heartbeat indicator
+- live update pulse
+- last market update time
+- last system update time
+- bot reaction to new information
+- motion tied to operational state
+
+Baby Bot should visibly feel alive even when it is waiting.
+
+======================================================================
+17. UI / UX PROFESSOR UPGRADE
+======================================================================
+
+The UI must feel like a premium living intelligence environment.
+
+Main requirements:
+- full-body Baby Bot in the center
+- same pink design family as the current bot
+- larger, more beautiful iPhone-style icons
+- each icon acts like a mini intelligent app
+- each icon contains real data, real state, or real action
+- almost no useless text
+- clean icon-and-number intelligence language
+- bottom long input bar saying: “Ask me about trading”
+
+Each icon must be beautiful and functional.
+
+Core icons:
+- Mind
+- Health
+- Activity
+- Trades
+- Wins
+- Losses
+- Mood
+- Analyze Market
+- Enter Trade
+- Market Price
+- Risk
+- Sources
+- Alerts
+- Status Now
+- Profit
+- Memory / Learning
+- Command
+- Gold Now
+- Oil Now
+- Last Decision
+- Why No Trade
+- Emergency Freeze
+- Current Mode
+
+When tapped, each icon must:
+- trigger a bot reaction
+- show a premium intelligent detail panel
+- show latest verified updates
+- show last update time
+- show confidence or safety information where relevant
+
+======================================================================
+18. DESIGN THE APP AS A HOUSE
+======================================================================
+
+Structure the product conceptually as Baby Bot’s house:
+
+- Home = Living room / main presence
+- Minds = Thinking room
+- Internal State = Emotional-operational core
+- Trades = Action history room
+- Sources = Information library
+- Market Room = Strategy chamber
+- Transparency Log = Truth wall
+- Learning & Review = Reflection room
+- Lab = Research room
+- Owner Control = Control chamber
+- Emergency Controls = Safety room
+
+Even if the UI remains minimal, this conceptual design should guide the product.
+
+======================================================================
+19. ENGINEERING AND INFRASTRUCTURE ADDITIONS
+======================================================================
+
+The system architecture must support and correctly place:
+- UptimeRobot
+- Interactive Brokers
+- XGBoost
+- Optuna
+- Backtesting Engine
+- Python Logging
+- PostgreSQL
+- cron
+- GitHub
+- AWS readiness
+- Monitoring Alerts
+- Docker
+- GitHub Actions
+- Sentry
+- Grafana
+- source adapters
+- plugin architecture
+- mind registry
+- replay engine
+- audit logs
+- emergency state controls
+
+Everything must fit into a coherent, scalable architecture.
+
+======================================================================
+20. WHAT MAKES THIS PROJECT WORLD-CLASS
+======================================================================
+
+To make this project world-class, add:
+- source scoring engine
+- source health engine
+- conflict detection engine
+- market regime engine
+- execution safety engine
+- mind performance engine
+- replay engine
+- refusal intelligence engine
+- controlled learning engine
+- professor mode
+- Baby Bot Lab
+- system health truth layer
+- live heartbeat layer
+- elegant premium design language
+- full explainability for important actions
+
+======================================================================
+21. REQUIRED OUTPUT
+======================================================================
+
+Now produce a complete professor-level project blueprint in highly professional English.
+
+The output must include:
+
+1. Executive Summary
+2. Vision and Philosophy
+3. Product Identity
+4. Scientific Intelligence Layer
+5. 12-Mind Architecture
+6. Decision Doctrine
+7. Refusal Intelligence System
+8. Mathematical and Research Core
+9. Source Intelligence Layer
+10. Risk Intelligence Layer
+11. Execution Safety Layer
+12. Memory and Controlled Learning
+13. Professor Mode
+14. Baby Bot Lab
+15. Health System
+16. Heartbeat System
+17. UI/UX Professor Upgrade
+18. House-of-Baby-Bot Product Model
+19. Technical and Infrastructure Additions
+20. World-Class Differentiators
+21. Final Build Strategy
+
+Write with maximum precision, depth, elegance, realism, and engineering intelligence.
+
+Treat this as the blueprint of an elite private AI trading organism, not a normal app.
