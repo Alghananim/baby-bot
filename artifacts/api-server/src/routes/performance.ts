@@ -10,7 +10,7 @@ router.get("/performance", (_req, res) => {
     const date = new Date(Date.now() - i * 86400000);
     value += (Math.random() - 0.42) * 800;
     value = Math.max(value, 95000);
-    equityCurve.push({ date: date.split("T")[0], value: Math.round(value) });
+    equityCurve.push({ date: date.toISOString().split("T")[0], value: Math.round(value) });
   }
 
   const data = GetPerformanceResponse.parse({

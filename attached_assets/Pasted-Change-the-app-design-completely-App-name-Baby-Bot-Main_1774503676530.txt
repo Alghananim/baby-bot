@@ -1,0 +1,110 @@
+Change the app design completely.
+
+App name: Baby Bot
+
+Main goal:
+Create a very simple, cute, premium, and visually alive home screen with almost no clutter, no many pages, and very little text.
+
+## Main Home Screen Design
+- The home screen is the core screen.
+- Put the bot exactly in the center of the main screen.
+- The bot should look like a cute chubby baby character.
+- The bot color should be pink.
+- The bot must feel:
+  - cute
+  - lovable
+  - soft
+  - smart
+  - alive
+  - premium
+- The bot should have live reactions:
+  - blinking
+  - breathing
+  - subtle movement
+  - happy reaction
+  - thinking reaction
+  - alert reaction
+- The bot should visually look awake and emotionally expressive.
+
+## Layout Style
+- Keep the interface minimal.
+- Do not create many pages.
+- Do not fill the screen with text.
+- Do not make it look like a normal trading dashboard.
+- The design should feel like a cute intelligent bot companion for trading.
+
+## Side Icons
+Place a vertical group of icons on the side of the screen.
+Each icon represents an important part of the bot.
+
+Use icons only, with very small labels if needed, but keep text minimal.
+
+Important icons:
+- Brain / Mind
+- Health
+- Activity
+- Trades
+- Profit
+- Loss
+- Status / Mood
+
+Each icon should show:
+- a small number
+- a simple indicator
+- quick live status
+
+Examples:
+- total trades
+- wins
+- losses
+- activity level
+- health percentage
+- brain status
+
+## Information Style
+- Use mostly icons and numbers
+- Very little text
+- No complex paragraphs
+- No crowded cards
+- Keep the screen clean and elegant
+
+## Bottom Input Area
+At the bottom of the screen, add a long rounded input box.
+
+Text inside the box:
+Ask me about trading
+
+This input bar should:
+- be wide
+- be clean
+- be soft and premium
+- match the pink theme
+- feel like the main way to interact with Baby Bot
+
+## Visual Direction
+- pink premium theme
+- soft rounded shapes
+- cute futuristic style
+- minimal interface
+- high visual clarity
+- smooth motion
+- emotionally alive bot
+- childlike cute design, but still elegant and not childish in a cheap way
+
+## Final Design Goal
+The app should feel like:
+- one main screen
+- Baby Bot in the center
+- side icons with simple numbers and indicators
+- bottom trading input bar
+- cute, alive, minimal, premium, and easy to use
+
+No extra clutter.
+No many sections.
+No too much writing.
+Focus on:
+- the bot
+- icons
+- numbers
+- reactions
+- the input box

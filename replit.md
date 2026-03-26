@@ -15,7 +15,7 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - **Validation**: Zod (`zod/v4`), `drizzle-zod`
 - **API codegen**: Orval (from OpenAPI spec)
 - **Build**: esbuild (CJS bundle)
-- **Frontend**: React + Vite + Tailwind CSS v4 + Framer Motion + Recharts
+- **Frontend**: React + Vite + Tailwind CSS v4 + Framer Motion
 
 ## Structure
 
@@ -23,7 +23,7 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 artifacts-monorepo/
 ├── artifacts/
 │   ├── api-server/         # Express API server with mock trading data
-│   └── ai-trading-command/ # ARIA AI Trading Command Center (React + Vite)
+│   └── ai-trading-command/ # Baby Bot Trading Companion (React + Vite)
 ├── lib/
 │   ├── api-spec/           # OpenAPI spec + Orval codegen config
 │   ├── api-client-react/   # Generated React Query hooks
@@ -36,36 +36,33 @@ artifacts-monorepo/
 └── package.json
 ```
 
-## AI Trading Command Center (ARIA)
+## Baby Bot Trading Companion
 
-A private AI trading intelligence platform focused on GOLD and OIL. Features a living, emotionally present AI bot named ARIA (Adaptive Risk Intelligence Analyst).
+A minimal, cute, premium single-screen AI trading companion for GOLD and OIL markets. Features a pink, emotionally-alive baby bot character as the centerpiece.
 
 ### Design System
-- **Theme**: Dark premium with signature pink accents (HSL 330 80% 55%)
-- **Fonts**: Manrope (body), Outfit (display headings)
-- **Colors**: Dark blue-gray backgrounds, pink primary, emerald success, rose-red destructive, amber warning, deep violet secondary
-- **Glass panels**: Semi-transparent card surfaces with backdrop blur
-- **Animations**: Framer Motion page transitions, breathing bot avatar, pulse effects
+- **Theme**: Dark premium with soft pink accents (HSL 338 76% 65%)
+- **Fonts**: Nunito (body), Quicksand (display headings)
+- **Colors**: Deep dark plum-black backgrounds, pink primary, emerald success, rose-red destructive, amber warning
+- **Glass surfaces**: Semi-transparent cards with backdrop blur (`glass-soft`, `glass-indicator`)
+- **Animations**: Framer Motion breathing, blinking, floating, mood reactions
+- **Single screen**: Bot centered, side indicators, bottom input — no multi-page navigation
 
-### Pages (13 sections)
-1. **Home (Command Center)** — Animated bot avatar, Ask ARIA input, gold/oil prices, quick stats
-2. **Minds** — 12 AI mind modules as living cards with confidence/health/state
-3. **Internal State** — Radar chart of cognitive footprint, state history, active processes
-4. **Trades** — Open/closed/paper trades with P&L, supporting minds, entry reasons
-5. **Market Room** — Gold & oil strategic analysis with key levels, regime, volatility
-6. **Performance** — Equity curve, returns, win rate, Sharpe ratio, gold vs oil breakdown
-7. **Sources** — Data source trust scores, tiers, freshness, credibility
-8. **Transparency Log** — Decision timeline with mind alignment/opposition details
-9. **Learning & Review** — Lessons, pattern recognitions, adaptation history
-10. **Alerts** — Categorized alerts (opportunity, warning, risk, emergency)
-11. **Owner Controls** — Execution lock, mode switching, risk ceiling, safe mode
-12. **Settings** — General preferences
-13. **Emergency** — System freeze/unfreeze controls
+### Baby Bot Character (SVG)
+- Cute chubby pink baby with big eyes, rosy cheeks, little ears, tiny arms
+- Live reactions: blinking (randomized timing), breathing (scale pulse), floating (y-axis)
+- Mood expressions: happy (big smile), thinking (looking up + thought bubbles), alert (wide eyes + !), excited (wiggle + open smile), sleeping (closed eyes + zzz)
+- Speaking mode: mouth animates, pulse waves radiate outward
+- **NEVER animate SVG cx/cy/r directly with Framer Motion** — use scale transforms on `<motion.g>` with explicit `transformOrigin`
+
+### Side Indicators
+7 icon-based stat indicators on the right (desktop vertical column, mobile horizontal scroll):
+- Mind (active mind count), Health (%), Active (ON/OFF), Trades (total), Wins, Losses, Mood
 
 ### API Endpoints
 All endpoints serve rich mock data simulating an active trading intelligence system:
 - `GET /api/bot/state` — Bot state, mood, confidence, operational mode
-- `POST /api/bot/ask` — Ask ARIA a question
+- `POST /api/bot/ask` — Ask a question
 - `GET /api/internal-state` — Emotional-operational state matrix
 - `GET /api/minds` — All 12 AI mind modules
 - `GET /api/minds/:mindId` — Individual mind details
@@ -99,10 +96,10 @@ Every package extends `tsconfig.base.json` which sets `composite: true`. The roo
 ## Packages
 
 ### `artifacts/api-server` (`@workspace/api-server`)
-Express 5 API server with mock trading data routes for ARIA.
+Express 5 API server with mock trading data routes.
 
 ### `artifacts/ai-trading-command` (`@workspace/ai-trading-command`)
-React + Vite frontend. Pink-themed dark premium AI trading command center.
+React + Vite frontend. Pink-themed minimal Baby Bot trading companion.
 
 ### `lib/api-spec` (`@workspace/api-spec`)
 OpenAPI 3.1 spec with full trading intelligence API schema.
