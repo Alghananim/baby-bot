@@ -1,0 +1,93 @@
+Upgrade the Baby Bot project by implementing the missing core systems, integrations, protections, and UI functionality required to transform it into a complete private AI trading intelligence platform.
+
+Project context:
+Baby Bot is a private, single-owner AI trading system focused on Gold and Oil.
+It must be intelligent, secure, explainable, visually premium, and connected to real live data.
+
+Implement the following missing requirements:
+
+## Live Data and Intelligence
+- integrate trusted live news feeds
+- integrate live Gold and Oil market prices
+- build a Source Verification System
+- build a Source Scoring Engine
+- build a Source Health Engine
+- build a Conflict Detection Engine
+- build a Market Regime Engine
+
+## Core Intelligence and Decision Systems
+- build the 12 Minds as real working modules
+- build a real Decision Engine
+- build a Risk Engine
+- build an Execution Safety Engine
+- build a Refusal Intelligence System
+- build a Memory System
+- build a Controlled Learning System
+
+## Research and Trading Intelligence
+- add a Backtesting Engine
+- add a Replay Engine
+- integrate XGBoost
+- integrate Optuna
+- add paper trading mode
+- add controlled live execution mode
+
+## Broker and Trading Infrastructure
+- integrate Interactive Brokers
+- add real API key management
+- add authentication and security
+- add owner controls
+- add Emergency Freeze
+- add Safe Mode
+- add audit logs
+
+## Data, Backend, and Reliability
+- add PostgreSQL
+- add cron jobs
+- add Python Logging
+- add Monitoring Alerts
+- add UptimeRobot support
+- add Sentry
+- add Grafana
+- add Docker
+- add GitHub Actions
+- make the system AWS-ready
+- ensure clean file structure and clean modular architecture
+- add a full testing system
+
+## UI and Product Features
+- upgrade Baby Bot into a full-body pink character
+- add premium UI polishing and live reactions
+- build a smart iPhone-style icon system
+- make all icons functional with real live data and useful actions
+- add Last Update timestamps
+- add a Health System
+- add a Heartbeat System
+- add a Transparency Log
+- add an Owner Control Room
+- add Professor Mode
+- add Baby Bot Lab
+
+## Required Smart Panels / Features
+- Gold Now panel
+- Oil Now panel
+- Why No Trade panel
+- Last Decision panel
+- Risk panel
+- Sources panel
+- Alerts panel
+- Market Price panel
+- Analyze Now command
+
+## Build Requirements
+- use production-minded structure
+- use strong typing
+- use modular architecture
+- make everything extensible
+- make everything auditable
+- connect the UI to real system state
+- avoid fake placeholder intelligence
+- prioritize safety, accuracy, and explainability
+- build with premium UI quality and private-owner focus
+
+Now turn all of the above into a real implementation plan and start building the missing systems in the correct order, with clean architecture, proper integrations, and production-ready quality.

@@ -13,11 +13,19 @@ import heartbeatRouter from "./heartbeat";
 import decisionsRouter from "./decisions";
 import refusalsRouter from "./refusals";
 import systemHealthRouter from "./system-health";
+import sourceIntelligenceRouter from "./source-intelligence";
+import marketRegimeRouter from "./market-regime";
+import newsRouter from "./news";
+import mindEngineRouter from "./mind-engine";
+import riskEngineRouter from "./risk-engine";
+import memoryRouter from "./memory";
+import professorRouter from "./professor";
 
 const router: IRouter = Router();
 
 router.use(healthRouter);
 router.use(botRouter);
+router.use(mindEngineRouter);
 router.use(mindsRouter);
 router.use(tradesRouter);
 router.use(sourcesRouter);
@@ -30,5 +38,11 @@ router.use(heartbeatRouter);
 router.use(decisionsRouter);
 router.use(refusalsRouter);
 router.use(systemHealthRouter);
+router.use(sourceIntelligenceRouter);
+router.use(marketRegimeRouter);
+router.use(newsRouter);
+router.use(riskEngineRouter);
+router.use(memoryRouter);
+router.use(professorRouter);
 
 export default router;
