@@ -12,3 +12,9 @@ id = "gvPjbT03Ga_pjdv8P63NJ"
 uri = "file://BABY_BOT_BLUEPRINT.md"
 type = "text"
 title = "Baby Bot — Professor-Level System Blueprint"
+
+[[outputs]]
+id = "nWcRVXGX8UGuayoY5sD_Q"
+uri = "file://baby-bot-source.tar.gz"
+type = "unspecified"
+title = "Baby Bot - Complete Source Code"
