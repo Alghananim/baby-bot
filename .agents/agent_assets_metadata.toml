@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "DwgpM4nZx1hFzJctMuh2y"
+uri = "file://.local/aria-implementation-plan.md"
+type = "text"
+title = "ARIA.core — Implementation Blueprint"
