@@ -1,22 +1,41 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: AI Trading Command Center API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: bot
+    description: Bot state and presence
+  - name: minds
+    description: AI mind modules
+  - name: trades
+    description: Trade operations
+  - name: sources
+    description: Data sources
+  - name: alerts
+    description: Alert system
+  - name: market
+    description: Market data
+  - name: performance
+    description: Performance metrics
+  - name: transparency
+    description: Transparency log
+  - name: controls
+    description: Owner controls
+  - name: emergency
+    description: Emergency controls
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +43,314 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /bot/state:
+    get:
+      operationId: getBotState
+      tags: [bot]
+      summary: Get current bot state
+      responses:
+        "200":
+          description: Bot state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BotState"
+
+  /bot/ask:
+    post:
+      operationId: askBot
+      tags: [bot]
+      summary: Ask the bot a question
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AskBotRequest"
+      responses:
+        "200":
+          description: Bot response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AskBotResponse"
+
+  /minds:
+    get:
+      operationId: getMinds
+      tags: [minds]
+      summary: Get all 12 minds
+      responses:
+        "200":
+          description: List of minds
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MindsList"
+
+  /minds/{mindId}:
+    get:
+      operationId: getMindById
+      tags: [minds]
+      summary: Get a specific mind
+      parameters:
+        - name: mindId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Mind details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Mind"
+
+  /internal-state:
+    get:
+      operationId: getInternalState
+      tags: [bot]
+      summary: Get bot internal emotional-operational state
+      responses:
+        "200":
+          description: Internal state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InternalState"
+
+  /trades:
+    get:
+      operationId: getTrades
+      tags: [trades]
+      summary: Get all trades
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [open, closed, paper, advisory]
+        - name: asset
+          in: query
+          schema:
+            type: string
+            enum: [gold, oil]
+      responses:
+        "200":
+          description: Trades list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TradesList"
+
+  /trades/{tradeId}:
+    get:
+      operationId: getTradeById
+      tags: [trades]
+      summary: Get trade details
+      parameters:
+        - name: tradeId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Trade details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Trade"
+
+  /sources:
+    get:
+      operationId: getSources
+      tags: [sources]
+      summary: Get all data sources
+      responses:
+        "200":
+          description: Sources list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SourcesList"
+
+  /market:
+    get:
+      operationId: getMarketData
+      tags: [market]
+      summary: Get market data for gold and oil
+      responses:
+        "200":
+          description: Market data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MarketData"
+
+  /alerts:
+    get:
+      operationId: getAlerts
+      tags: [alerts]
+      summary: Get all alerts
+      parameters:
+        - name: severity
+          in: query
+          schema:
+            type: string
+            enum: [info, warning, risk, emergency, opportunity]
+      responses:
+        "200":
+          description: Alerts list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AlertsList"
+
+  /alerts/{alertId}/dismiss:
+    post:
+      operationId: dismissAlert
+      tags: [alerts]
+      summary: Dismiss an alert
+      parameters:
+        - name: alertId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Alert dismissed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /performance:
+    get:
+      operationId: getPerformance
+      tags: [performance]
+      summary: Get performance metrics
+      parameters:
+        - name: period
+          in: query
+          schema:
+            type: string
+            enum: [day, week, month, quarter, year, all]
+      responses:
+        "200":
+          description: Performance data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PerformanceData"
+
+  /transparency:
+    get:
+      operationId: getTransparencyLog
+      tags: [transparency]
+      summary: Get transparency log entries
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: number
+        - name: offset
+          in: query
+          schema:
+            type: number
+      responses:
+        "200":
+          description: Transparency log
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransparencyLog"
+
+  /controls:
+    get:
+      operationId: getControls
+      tags: [controls]
+      summary: Get owner control settings
+      responses:
+        "200":
+          description: Control settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OwnerControls"
+    put:
+      operationId: updateControls
+      tags: [controls]
+      summary: Update owner control settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateControlsRequest"
+      responses:
+        "200":
+          description: Updated controls
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OwnerControls"
+
+  /emergency/freeze:
+    post:
+      operationId: activateEmergencyFreeze
+      tags: [emergency]
+      summary: Activate emergency freeze
+      responses:
+        "200":
+          description: Emergency freeze activated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmergencyState"
+
+  /emergency/unfreeze:
+    post:
+      operationId: deactivateEmergencyFreeze
+      tags: [emergency]
+      summary: Deactivate emergency freeze
+      responses:
+        "200":
+          description: Emergency freeze deactivated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmergencyState"
+
+  /emergency/state:
+    get:
+      operationId: getEmergencyState
+      tags: [emergency]
+      summary: Get emergency state
+      responses:
+        "200":
+          description: Emergency state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmergencyState"
+
+  /learning:
+    get:
+      operationId: getLearningReview
+      tags: [bot]
+      summary: Get learning and review data
+      responses:
+        "200":
+          description: Learning data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LearningData"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +361,720 @@ components:
       required:
         - status
 
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+      required:
+        - success
+
+    BotState:
+      type: object
+      properties:
+        name:
+          type: string
+        mood:
+          type: string
+          enum: [calm, focused, alert, cautious, defensive, excited, frozen]
+        awarenessLevel:
+          type: number
+        confidence:
+          type: number
+        operationalMode:
+          type: string
+          enum: [autonomous, supervised, advisory, safeMode, frozen]
+        heartbeatBpm:
+          type: number
+        lastMajorDecision:
+          type: string
+        lastMajorDecisionTime:
+          type: string
+          format: date-time
+        thinkingAbout:
+          type: string
+        emotionalPresence:
+          type: string
+        isAlive:
+          type: boolean
+        uptime:
+          type: string
+        goldBias:
+          type: string
+          enum: [bullish, bearish, neutral, conflicted]
+        oilBias:
+          type: string
+          enum: [bullish, bearish, neutral, conflicted]
+        activeMindCount:
+          type: number
+        activeAlertCount:
+          type: number
+        openTradeCount:
+          type: number
+      required:
+        - name
+        - mood
+        - awarenessLevel
+        - confidence
+        - operationalMode
+        - heartbeatBpm
+        - isAlive
+
+    AskBotRequest:
+      type: object
+      properties:
+        question:
+          type: string
+      required:
+        - question
+
+    AskBotResponse:
+      type: object
+      properties:
+        answer:
+          type: string
+        confidence:
+          type: number
+        relatedMinds:
+          type: array
+          items:
+            type: string
+        mood:
+          type: string
+      required:
+        - answer
+        - confidence
+
+    Mind:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        icon:
+          type: string
+        role:
+          type: string
+        currentFocus:
+          type: string
+        state:
+          type: string
+          enum: [active, resting, alert, blocked, overridden]
+        health:
+          type: number
+        confidence:
+          type: number
+        signalQuality:
+          type: number
+        influenceWeight:
+          type: number
+        advisoryBehavior:
+          type: string
+          enum: [advisory, veto, decisive, supportive]
+        lastUpdate:
+          type: string
+          format: date-time
+        reasoningSummary:
+          type: string
+        asset:
+          type: string
+          enum: [gold, oil, both]
+        agreements:
+          type: array
+          items:
+            type: string
+        disagreements:
+          type: array
+          items:
+            type: string
+      required:
+        - id
+        - name
+        - role
+        - state
+        - health
+        - confidence
+
+    MindsList:
+      type: object
+      properties:
+        minds:
+          type: array
+          items:
+            $ref: "#/components/schemas/Mind"
+        overallCoherence:
+          type: number
+        conflictCount:
+          type: number
+      required:
+        - minds
+
+    InternalState:
+      type: object
+      properties:
+        primaryState:
+          type: string
+          enum: [deepFocus, calmMonitoring, cautious, alert, defensiveMode, opportunityDetected, highRisk, signalConflict, dataIntegrityWarning, executionReady, freezeCondition]
+        secondaryState:
+          type: string
+        attentionLevel:
+          type: number
+        confidenceAtmosphere:
+          type: number
+        dangerLevel:
+          type: number
+        calmnessScore:
+          type: number
+        tensionScore:
+          type: number
+        mentalWorkload:
+          type: number
+        emotionalColor:
+          type: string
+        stateHistory:
+          type: array
+          items:
+            type: object
+            properties:
+              state:
+                type: string
+              timestamp:
+                type: string
+                format: date-time
+              duration:
+                type: string
+            required:
+              - state
+              - timestamp
+        activeProcesses:
+          type: array
+          items:
+            type: string
+      required:
+        - primaryState
+        - attentionLevel
+        - confidenceAtmosphere
+        - dangerLevel
+        - calmnessScore
+        - mentalWorkload
+
+    Trade:
+      type: object
+      properties:
+        id:
+          type: string
+        asset:
+          type: string
+          enum: [gold, oil]
+        direction:
+          type: string
+          enum: [long, short]
+        status:
+          type: string
+          enum: [open, closed, paper, advisory]
+        entryPrice:
+          type: number
+        exitPrice:
+          type: number
+        currentPrice:
+          type: number
+        profitLoss:
+          type: number
+        profitLossPercent:
+          type: number
+        entryReason:
+          type: string
+        exitReason:
+          type: string
+        supportingMinds:
+          type: array
+          items:
+            type: string
+        opposingMinds:
+          type: array
+          items:
+            type: string
+        confidenceAtEntry:
+          type: number
+        executionMode:
+          type: string
+          enum: [autonomous, supervised, manual]
+        entryTime:
+          type: string
+          format: date-time
+        exitTime:
+          type: string
+          format: date-time
+        reviewSummary:
+          type: string
+        size:
+          type: number
+        stopLoss:
+          type: number
+        takeProfit:
+          type: number
+      required:
+        - id
+        - asset
+        - direction
+        - status
+        - entryPrice
+
+    TradesList:
+      type: object
+      properties:
+        trades:
+          type: array
+          items:
+            $ref: "#/components/schemas/Trade"
+        totalProfitLoss:
+          type: number
+        winRate:
+          type: number
+        openCount:
+          type: number
+        closedCount:
+          type: number
+      required:
+        - trades
+
+    Source:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        tier:
+          type: string
+          enum: [primary, secondary, tertiary]
+        trustScore:
+          type: number
+        freshness:
+          type: string
+          enum: [realtime, recent, delayed, stale]
+        status:
+          type: string
+          enum: [active, delayed, excluded, degraded]
+        relevance:
+          type: string
+        lastUpdate:
+          type: string
+          format: date-time
+        conflictWarnings:
+          type: array
+          items:
+            type: string
+        credibilityHistory:
+          type: number
+        category:
+          type: string
+      required:
+        - id
+        - name
+        - tier
+        - trustScore
+        - status
+
+    SourcesList:
+      type: object
+      properties:
+        sources:
+          type: array
+          items:
+            $ref: "#/components/schemas/Source"
+        overallDataIntegrity:
+          type: number
+      required:
+        - sources
+
+    AssetMarketData:
+      type: object
+      properties:
+        asset:
+          type: string
+          enum: [gold, oil]
+        currentPrice:
+          type: number
+        change24h:
+          type: number
+        changePercent24h:
+          type: number
+        structuralBias:
+          type: string
+          enum: [bullish, bearish, neutral, conflicted]
+        regimeClassification:
+          type: string
+        volatilityState:
+          type: string
+          enum: [low, moderate, high, extreme]
+        liquidityState:
+          type: string
+          enum: [deep, normal, thin, critical]
+        keyLevels:
+          type: object
+          properties:
+            support:
+              type: array
+              items:
+                type: number
+            resistance:
+              type: array
+              items:
+                type: number
+          required:
+            - support
+            - resistance
+        activeScenarios:
+          type: array
+          items:
+            type: string
+        pendingConfirmations:
+          type: array
+          items:
+            type: string
+        blockedSetups:
+          type: array
+          items:
+            type: string
+        mindSummary:
+          type: string
+      required:
+        - asset
+        - currentPrice
+        - change24h
+        - structuralBias
+        - volatilityState
+
+    MarketData:
+      type: object
+      properties:
+        gold:
+          $ref: "#/components/schemas/AssetMarketData"
+        oil:
+          $ref: "#/components/schemas/AssetMarketData"
+        lastUpdate:
+          type: string
+          format: date-time
+      required:
+        - gold
+        - oil
+
+    Alert:
+      type: object
+      properties:
+        id:
+          type: string
+        category:
+          type: string
+          enum: [opportunity, warning, riskBlock, executionUpdate, sourceIssue, emergencyState, reviewInsight]
+        severity:
+          type: string
+          enum: [info, warning, risk, emergency, opportunity]
+        title:
+          type: string
+        message:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+        dismissed:
+          type: boolean
+        relatedAsset:
+          type: string
+          enum: [gold, oil, both]
+        relatedMinds:
+          type: array
+          items:
+            type: string
+        actionRequired:
+          type: boolean
+      required:
+        - id
+        - category
+        - severity
+        - title
+        - message
+        - timestamp
+
+    AlertsList:
+      type: object
+      properties:
+        alerts:
+          type: array
+          items:
+            $ref: "#/components/schemas/Alert"
+        unreadCount:
+          type: number
+        criticalCount:
+          type: number
+      required:
+        - alerts
+
+    PerformanceData:
+      type: object
+      properties:
+        totalReturn:
+          type: number
+        totalReturnPercent:
+          type: number
+        winRate:
+          type: number
+        totalTrades:
+          type: number
+        profitableTrades:
+          type: number
+        losingTrades:
+          type: number
+        averageWin:
+          type: number
+        averageLoss:
+          type: number
+        bestTrade:
+          type: number
+        worstTrade:
+          type: number
+        sharpeRatio:
+          type: number
+        maxDrawdown:
+          type: number
+        goldPerformance:
+          type: object
+          properties:
+            totalReturn:
+              type: number
+            winRate:
+              type: number
+            totalTrades:
+              type: number
+          required:
+            - totalReturn
+            - winRate
+            - totalTrades
+        oilPerformance:
+          type: object
+          properties:
+            totalReturn:
+              type: number
+            winRate:
+              type: number
+            totalTrades:
+              type: number
+          required:
+            - totalReturn
+            - winRate
+            - totalTrades
+        equityCurve:
+          type: array
+          items:
+            type: object
+            properties:
+              date:
+                type: string
+              value:
+                type: number
+            required:
+              - date
+              - value
+        period:
+          type: string
+      required:
+        - totalReturn
+        - winRate
+        - totalTrades
+
+    TransparencyEntry:
+      type: object
+      properties:
+        id:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+        event:
+          type: string
+        description:
+          type: string
+        reason:
+          type: string
+        alignedMinds:
+          type: array
+          items:
+            type: string
+        opposedMinds:
+          type: array
+          items:
+            type: string
+        blockedBy:
+          type: string
+        missingConfirmation:
+          type: string
+        waitingFor:
+          type: string
+        severity:
+          type: string
+          enum: [low, medium, high, critical]
+      required:
+        - id
+        - timestamp
+        - event
+        - description
+
+    TransparencyLog:
+      type: object
+      properties:
+        entries:
+          type: array
+          items:
+            $ref: "#/components/schemas/TransparencyEntry"
+        total:
+          type: number
+      required:
+        - entries
+        - total
+
+    OwnerControls:
+      type: object
+      properties:
+        executionLock:
+          type: boolean
+        operationalMode:
+          type: string
+          enum: [autonomous, supervised, advisory, safeMode, frozen]
+        manualConfirmationRequired:
+          type: boolean
+        riskCeiling:
+          type: number
+        strategyAdaptationLock:
+          type: boolean
+        safeMode:
+          type: boolean
+        maxPositionSize:
+          type: number
+        maxDailyTrades:
+          type: number
+        alertIntensity:
+          type: string
+          enum: [minimal, balanced, detailed, verbose]
+      required:
+        - executionLock
+        - operationalMode
+        - manualConfirmationRequired
+        - riskCeiling
+        - safeMode
+
+    UpdateControlsRequest:
+      type: object
+      properties:
+        executionLock:
+          type: boolean
+        operationalMode:
+          type: string
+          enum: [autonomous, supervised, advisory, safeMode, frozen]
+        manualConfirmationRequired:
+          type: boolean
+        riskCeiling:
+          type: number
+        strategyAdaptationLock:
+          type: boolean
+        safeMode:
+          type: boolean
+        maxPositionSize:
+          type: number
+        maxDailyTrades:
+          type: number
+        alertIntensity:
+          type: string
+          enum: [minimal, balanced, detailed, verbose]
+
+    EmergencyState:
+      type: object
+      properties:
+        isFrozen:
+          type: boolean
+        frozenAt:
+          type: string
+          format: date-time
+        reason:
+          type: string
+        frozenBy:
+          type: string
+          enum: [owner, system, bot]
+        affectedTrades:
+          type: number
+        resumeAvailable:
+          type: boolean
+        systemProtectionActive:
+          type: boolean
+      required:
+        - isFrozen
+        - systemProtectionActive
+
+    LearningData:
+      type: object
+      properties:
+        recentLessons:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              lesson:
+                type: string
+              source:
+                type: string
+              timestamp:
+                type: string
+                format: date-time
+              impact:
+                type: string
+                enum: [low, medium, high]
+            required:
+              - id
+              - lesson
+              - timestamp
+        patternRecognitions:
+          type: array
+          items:
+            type: object
+            properties:
+              pattern:
+                type: string
+              confidence:
+                type: number
+              occurrences:
+                type: number
+              lastSeen:
+                type: string
+                format: date-time
+            required:
+              - pattern
+              - confidence
+        improvementAreas:
+          type: array
+          items:
+            type: string
+        reviewQueue:
+          type: number
+        adaptationHistory:
+          type: array
+          items:
+            type: object
+            properties:
+              change:
+                type: string
+              date:
+                type: string
+                format: date-time
+              result:
+                type: string
+            required:
+              - change
+              - date
+      required:
+        - recentLessons
+        - reviewQueue

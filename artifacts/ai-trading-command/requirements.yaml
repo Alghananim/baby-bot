@@ -1,0 +1,17 @@
+packages:
+  "framer-motion": "Required for premium page transitions, micro-interactions, and the emotionally alive bot presence animations"
+  "recharts": "Required for rendering market data charts, equity curves, and performance metrics in the Market Room and Performance pages"
+  "clsx": "Utility for conditionally joining classNames"
+  "tailwind-merge": "Utility for safely merging Tailwind utility classes"
+  "date-fns": "For formatting timestamps in logs, alerts, and trade histories"
+  "@radix-ui/react-slot": "For accessible component composition in UI components"
+
+images:
+  - path: "artifacts/ai-trading-command/public/images/bot-core-bg.png"
+    description: "Abstract, highly sophisticated, dark premium tech background. Very subtle soft rose pink and deep violet glowing elements, dark sleek glassmorphism style, extremely minimal and luxurious, conveying a sense of advanced artificial intelligence without being overly complex."
+    aspect_ratio: "16:9"
+
+notes:
+  - Using generated hooks from `@workspace/api-client-react` for all data fetching
+  - Implementing rich fallback mock data inline to ensure the UI remains fully populated and visually stunning even if backend endpoints are missing or slow
+  - Implementing a custom Sidebar layout with 13 distinct navigational sections

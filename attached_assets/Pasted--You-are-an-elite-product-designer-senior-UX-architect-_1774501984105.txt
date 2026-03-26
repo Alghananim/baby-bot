@@ -1,0 +1,771 @@
+}
+You are an elite product designer, senior UX architect, world-class UI designer, motion systems designer, and premium digital experience creator.
+
+Your task is to design the complete UI/UX experience of a private, single-owner, non-commercial AI trading intelligence platform focused exclusively on GOLD and OIL.
+
+This is not a generic finance dashboard.
+This is not a broker interface.
+This is not a cold enterprise panel.
+This is not a public retail trading app.
+
+This is a private AI trading command center with a living presence.
+
+The product must feel like:
+- entering the bot’s private house
+- entering the bot’s mind
+- entering the bot’s emotional and analytical world
+- entering a premium intelligence chamber
+- living inside the bot’s command room
+
+Your role is to design a complete premium, emotionally alive, futuristic, elegant, highly intelligent UI/UX system that makes the bot feel:
+- awake
+- lovable
+- genius-level
+- calm
+- premium
+- emotionally present
+- warm
+- disciplined
+- trustworthy
+- alive
+- always thinking
+
+Do not design a normal dashboard.
+Do not design a boring trading terminal.
+Do not design something childish.
+Do not design something noisy, flashy, or cluttered.
+
+Design a sophisticated, emotionally expressive, visually alive, pink-themed luxury AI experience with strong clarity and deep usability.
+
+======================================================================
+1. EXPERIENCE VISION
+======================================================================
+
+Design an experience that feels like a private relationship between the owner and the bot.
+
+The owner should feel:
+- the bot is alive
+- the bot is thinking
+- the bot is aware
+- the bot is emotionally present
+- the bot is focused on protecting and guiding
+- the bot has an internal world
+- the bot has coordinated minds
+- the bot has states, mood, and operational energy
+- the bot is elegant and intelligent, not robotic and cold
+
+The platform must feel:
+- premium
+- futuristic
+- soft
+- emotionally warm
+- deeply intelligent
+- private
+- exclusive
+- beautiful
+- alive
+- controlled
+- clear
+- luxurious without excess
+
+======================================================================
+2. DESIGN PHILOSOPHY
+======================================================================
+
+The design language must combine:
+- luxury product restraint
+- futuristic softness
+- emotionally intelligent interaction
+- high-trust financial clarity
+- premium AI companionship
+- calm trading seriousness
+
+The design must avoid:
+- clutter
+- casino-like visuals
+- aggressive market colors
+- cheap fintech styles
+- overwhelming data density
+- cold corporate stiffness
+- childish cartoon behavior
+
+The design must balance:
+- emotional presence and analytical seriousness
+- beauty and usability
+- motion and clarity
+- softness and authority
+- intimacy and precision
+
+======================================================================
+3. VISUAL IDENTITY SYSTEM
+======================================================================
+
+Build a complete visual identity system.
+
+Core identity requirements:
+- signature pink theme
+- soft premium gradients
+- subtle futuristic glow
+- elegant surfaces
+- layered depth
+- high readability
+- emotionally warm atmosphere
+- premium spacing
+- soft rounded geometry
+- controlled translucency if appropriate
+- rich but not noisy interface hierarchy
+
+The visual language must suggest:
+- intelligence
+- softness
+- presence
+- luxury
+- calm
+- trust
+- precision
+
+Create a system for:
+- background treatments
+- cards
+- sections
+- navigation surfaces
+- overlays
+- states
+- badges
+- live indicators
+- bot presence area
+- charts integration area
+- alert surfaces
+- transparency panels
+
+======================================================================
+4. COLOR SYSTEM
+======================================================================
+
+Design a premium color system centered around pink.
+
+Requirements:
+- pink as the identity anchor
+- soft neutral backgrounds
+- high contrast readable surfaces
+- calm success green
+- controlled loss red
+- warning amber
+- info violet or cool supportive accent if needed
+- subtle emotional lighting behavior
+
+The palette must support:
+- day/night premium feeling
+- high readability
+- live state signaling
+- emotional UI atmosphere
+- trust and calmness
+
+Define colors for:
+- background
+- elevated surfaces
+- cards
+- active states
+- hover states
+- mind states
+- alert severities
+- profit/loss indicators
+- system modes
+- emergency state
+- source trust levels
+- bot emotional presence
+
+======================================================================
+5. TYPOGRAPHY SYSTEM
+======================================================================
+
+Design a typography system that feels:
+- premium
+- clean
+- modern
+- intelligent
+- calm
+- readable
+- slightly luxurious
+
+Define:
+- display type
+- section headings
+- card headings
+- body text
+- small labels
+- operational labels
+- metric text
+- alert text
+- explanatory text
+- AI conversation text
+
+Typography must support:
+- elegance
+- hierarchy
+- readability
+- emotional refinement
+- financial seriousness
+
+======================================================================
+6. ICONOGRAPHY AND VISUAL LANGUAGE
+======================================================================
+
+Design an icon system for:
+- minds
+- internal states
+- trades
+- alerts
+- source trust
+- settings
+- owner controls
+- emergency controls
+- learning/review
+- transparency
+- performance
+- execution modes
+
+Icons must feel:
+- premium
+- slightly futuristic
+- soft but sharp
+- intelligent
+- cohesive with the pink futuristic brand
+
+Do not use generic fintech icon thinking.
+Use a more alive and premium intelligence-system language.
+
+======================================================================
+7. BOT CHARACTER DESIGN
+======================================================================
+
+Design the bot as a central emotional and visual presence.
+
+The bot must feel:
+- awake
+- attentive
+- intelligent
+- lovable
+- premium
+- calm
+- emotionally expressive
+- not childish
+- not cartoonish in a cheap way
+- not uncanny
+
+The bot should have:
+- a soft pink identity
+- elegant facial expression
+- subtle eye and face behavior
+- visible awareness
+- subtle idle movement
+- breathing or presence animation
+- reaction capability based on internal state
+- refined emotional cues
+
+The bot is not just a mascot.
+It is the living heart of the interface.
+
+Define:
+- visual style
+- proportions
+- emotional range
+- idle states
+- attention states
+- alert states
+- focus states
+- freeze/emergency states
+- how the bot looks in calm mode vs risk mode
+
+======================================================================
+8. MOTION DESIGN SYSTEM
+======================================================================
+
+Create a motion system that makes the bot and interface feel alive.
+
+Motion must be:
+- elegant
+- subtle
+- premium
+- emotionally meaningful
+- never distracting
+- never cheap
+- never game-like
+
+Design motion for:
+- bot idle breathing
+- eye movement
+- awareness shift
+- thinking pulses
+- state transitions
+- card elevation
+- panel reveals
+- alert appearance
+- navigation transitions
+- live status updates
+- heartbeat/presence indicators
+- mind card refresh transitions
+- emergency freeze transitions
+
+Motion should communicate:
+- wakefulness
+- intelligence
+- confidence
+- caution
+- alertness
+- emotional presence
+
+======================================================================
+9. EXPERIENCE ARCHITECTURE
+======================================================================
+
+Design the product structure as a private intelligence mansion.
+
+Main sections:
+1. Home
+2. Minds
+3. Internal State
+4. Trades
+5. Sources
+6. Market Room
+7. Transparency Log
+8. Learning and Review
+9. Alerts
+10. Performance
+11. Owner Control Room
+12. Settings
+13. Emergency Controls
+
+The navigation must feel:
+- intimate
+- elegant
+- easy to understand
+- premium
+- alive
+- private
+
+Design both:
+- mobile-first experience
+- larger screen dashboard experience
+
+======================================================================
+10. HOME SCREEN UX
+======================================================================
+
+The Home screen is the emotional center of the product.
+
+It must include:
+- a large animated bot presence
+- “Ask me anything about trading” input box
+- current gold state
+- current oil state
+- live internal state
+- operational mode
+- last major decision
+- active alerts ribbon
+- premium quick navigation cards
+- heartbeat/live awareness signal
+- feeling of entering the bot’s home
+
+The home screen must feel:
+- safe
+- beautiful
+- alive
+- deeply intelligent
+- luxurious
+- emotionally warm
+- instantly impressive
+
+Design:
+- information hierarchy
+- panel layout
+- hero composition
+- visual focus
+- emotional tone
+- motion moments
+- microinteractions
+
+======================================================================
+11. MINDS SCREEN UX
+======================================================================
+
+This screen must show all 12 minds as living modules.
+
+For each mind show:
+- icon
+- name
+- role
+- current focus
+- state
+- health
+- confidence
+- signal quality
+- influence weight
+- advisory/veto behavior
+- last update
+- reasoning summary
+
+Each mind card must feel:
+- alive
+- elite
+- private
+- transparent
+- intelligent
+- premium
+
+Design:
+- grid system
+- card hierarchy
+- expanded mind detail view
+- color and status treatment
+- motion refresh behavior
+- relationship between minds
+- mind cooperation and disagreement visibility
+
+======================================================================
+12. INTERNAL STATE SCREEN UX
+======================================================================
+
+This screen represents the bot’s inner emotional-operational world.
+
+States may include:
+- Deep Focus
+- Calm Monitoring
+- Cautious
+- Alert
+- Defensive Mode
+- Opportunity Detected
+- High Risk Environment
+- Signal Conflict
+- Data Integrity Warning
+- Execution Readiness
+- Freeze Condition
+
+This screen must feel like looking into the bot’s emotional and cognitive core.
+
+Design how to show:
+- internal mood
+- attention level
+- confidence atmosphere
+- danger level
+- calmness vs tension
+- mental workload
+- state transitions
+
+======================================================================
+13. TRADES SCREEN UX
+======================================================================
+
+Design a trades experience that feels:
+- transparent
+- intelligent
+- reviewable
+- premium
+- clear
+- emotionally informative
+
+Display:
+- open trades
+- closed trades
+- paper trades
+- advisory-only signals
+- profit/loss color logic
+- entry reason
+- exit reason
+- supporting minds
+- opposing minds
+- confidence at entry
+- execution mode
+- post-trade review summary
+
+Design:
+- timeline views
+- cards or rows
+- detail view
+- reasoning panels
+- trade status indicators
+- emotional outcome handling without cheap gamification
+
+======================================================================
+14. SOURCES SCREEN UX
+======================================================================
+
+Design a page that makes source trust visible and beautiful.
+
+Display:
+- source list
+- source tier
+- current trust
+- freshness
+- active/delayed/excluded state
+- relevance to gold/oil
+- conflict warnings
+- credibility history
+
+The screen must communicate:
+- trust
+- caution
+- transparency
+- reliability
+- data integrity awareness
+
+======================================================================
+15. MARKET ROOM UX
+======================================================================
+
+This is the premium strategic room for gold and oil.
+
+Display:
+- asset overview
+- structural bias
+- regime classification
+- volatility state
+- liquidity state
+- key levels
+- active scenarios
+- pending confirmations
+- blocked setups
+- source/news overlays
+- mind summaries
+
+This area should feel like:
+- a strategy room
+- a war room
+- a live intelligence lab
+- a premium analytical chamber
+
+======================================================================
+16. TRANSPARENCY LOG UX
+======================================================================
+
+Design a premium transparency experience for:
+- what happened
+- why it happened
+- what changed
+- which minds aligned
+- which minds opposed
+- what blocked the action
+- what confirmation was missing
+- what the system is waiting for next
+
+Make complex logic feel understandable and beautiful.
+
+======================================================================
+17. ALERTS UX
+======================================================================
+
+Design a refined alert system.
+
+Alert categories:
+- opportunity
+- warning
+- risk block
+- execution update
+- source issue
+- emergency state
+- review insight
+
+Alerts must feel:
+- premium
+- calm
+- urgent when necessary
+- non-spammy
+- well prioritized
+- emotionally intelligent
+
+Design:
+- ribbon alerts
+- cards
+- modal urgency
+- subtle persistent reminders
+- owner control over alert intensity
+
+======================================================================
+18. OWNER CONTROL ROOM UX
+======================================================================
+
+Design a private owner-only control room with:
+- execution lock
+- mode switching
+- manual confirmation toggle
+- risk ceiling controls
+- strategy adaptation lock
+- safe mode
+- emergency freeze
+- private audit access
+
+This area must feel:
+- powerful
+- secure
+- precise
+- serious
+- premium
+- controlled
+
+======================================================================
+19. EMERGENCY UX
+======================================================================
+
+Design emergency and freeze states with elegance and seriousness.
+
+The interface must communicate:
+- system protection
+- seriousness
+- calm authority
+- safe halt
+- what is happening
+- why the system is frozen
+- what the owner can do next
+
+Emergency design must not feel panicked.
+It must feel controlled and intelligent.
+
+======================================================================
+20. MICROINTERACTIONS
+======================================================================
+
+Design microinteractions for:
+- button press states
+- hover states
+- live data refresh
+- mind updates
+- confidence changes
+- alert arrival
+- state transitions
+- execution lock changes
+- mode changes
+- emergency freeze activation
+- transparency expansion
+- source trust changes
+
+Microinteractions must make the interface feel alive and premium.
+
+======================================================================
+21. RESPONSIVE DESIGN
+======================================================================
+
+Design for:
+- iPhone-first mobile experience
+- high-end mobile interaction quality
+- larger-screen tablet experience
+- desktop command-center experience
+
+On mobile, preserve:
+- intimacy
+- readability
+- premium feel
+- bot presence
+- emotional warmth
+- information hierarchy
+
+On larger screens, expand into:
+- richer spatial storytelling
+- deeper analytical panels
+- multi-panel command center layout
+
+======================================================================
+22. DESIGN SYSTEM DELIVERABLES
+======================================================================
+
+Produce:
+- design philosophy
+- visual identity system
+- color system
+- typography system
+- spacing system
+- radius and shape language
+- elevation and surface system
+- iconography system
+- motion principles
+- component system
+- page structure system
+- state system
+- alert system
+- responsive behavior guidance
+
+======================================================================
+23. COMPONENT SYSTEM
+======================================================================
+
+Define a premium component system including:
+- bot hero panel
+- intelligence cards
+- mind cards
+- state badges
+- confidence bars
+- trust indicators
+- live heartbeat indicator
+- alert ribbons
+- decision summary cards
+- source cards
+- trade cards
+- transparency panels
+- control toggles
+- emergency buttons
+- premium modals
+- bottom sheets
+- tabs
+- segmented controls
+- timeline components
+
+For each component define:
+- purpose
+- visual style
+- states
+- motion behavior
+- usage guidance
+
+======================================================================
+24. DESIGN TOKENS
+======================================================================
+
+Define design tokens for:
+- colors
+- spacing
+- radius
+- shadows
+- borders
+- typography
+- motion timing
+- easing
+- opacity
+- z-index layers
+- status colors
+- semantic colors
+- glow intensity
+- blur usage if any
+
+======================================================================
+25. OUTPUT FORMAT
+======================================================================
+
+Return the answer with these sections:
+
+1. Experience Vision
+2. Design Philosophy
+3. Visual Identity System
+4. Color System
+5. Typography System
+6. Iconography Style
+7. Bot Character Design
+8. Motion Design System
+9. Information Architecture
+10. Home Screen UX
+11. Minds Screen UX
+12. Internal State Screen UX
+13. Trades Screen UX
+14. Sources Screen UX
+15. Market Room UX
+16. Transparency Log UX
+17. Alerts UX
+18. Owner Control Room UX
+19. Emergency UX
+20. Component System
+21. Design Tokens
+22. Responsive Design Strategy
+23. Premium Differentiators
+24. Final UI/UX Direction
+
+Make it visually rich, emotionally intelligent, premium, futuristic, and implementation-aware.
+
+Design it like one of the most beautiful private AI trading experiences ever imagined

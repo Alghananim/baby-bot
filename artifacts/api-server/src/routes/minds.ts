@@ -1,0 +1,40 @@
+import { Router, type IRouter } from "express";
+import { GetMindsResponse, GetMindByIdResponse } from "@workspace/api-zod";
+
+const minds = [
+  { id: "structural-analyst", name: "Structural Analyst", icon: "building-2", role: "Analyzes market structure, support/resistance, and price patterns", currentFocus: "Gold consolidation pattern near $2,320 support", state: "active" as const, health: 95, confidence: 88, signalQuality: 92, influenceWeight: 0.15, advisoryBehavior: "decisive" as const, lastUpdate: new Date(Date.now() - 5 * 60000), reasoningSummary: "Structure remains bullish on higher timeframes. Current consolidation is healthy. Watching for breakout above $2,345.", asset: "gold" as const, agreements: ["Momentum Tracker", "Macro Strategist"], disagreements: [] },
+  { id: "momentum-tracker", name: "Momentum Tracker", icon: "trending-up", role: "Tracks price momentum, velocity, and directional strength", currentFocus: "Oil momentum acceleration after supply disruption news", state: "active" as const, health: 91, confidence: 84, signalQuality: 87, influenceWeight: 0.12, advisoryBehavior: "advisory" as const, lastUpdate: new Date(Date.now() - 3 * 60000), reasoningSummary: "Oil momentum turning bullish. Gold momentum neutral — waiting for volume confirmation.", asset: "both" as const, agreements: ["Geopolitical Monitor"], disagreements: ["Volatility Guardian"] },
+  { id: "risk-sentinel", name: "Risk Sentinel", icon: "shield", role: "Monitors risk levels, exposure, and protective thresholds", currentFocus: "Portfolio heat check — current exposure at 34% of ceiling", state: "active" as const, health: 98, confidence: 91, signalQuality: 95, influenceWeight: 0.18, advisoryBehavior: "veto" as const, lastUpdate: new Date(Date.now() - 2 * 60000), reasoningSummary: "Risk levels acceptable. No veto conditions. Watching gold volatility for potential position size adjustment.", asset: "both" as const, agreements: ["Capital Guardian"], disagreements: [] },
+  { id: "geopolitical-monitor", name: "Geopolitical Monitor", icon: "globe", role: "Tracks geopolitical events affecting gold and oil markets", currentFocus: "Middle East tension escalation — monitoring oil supply chain impact", state: "alert" as const, health: 88, confidence: 76, signalQuality: 80, influenceWeight: 0.10, advisoryBehavior: "advisory" as const, lastUpdate: new Date(Date.now() - 8 * 60000), reasoningSummary: "Elevated geopolitical risk. Oil supply disruption probability at 35%. Gold safe-haven flows could increase.", asset: "both" as const, agreements: ["Sentiment Reader"], disagreements: ["Macro Strategist"] },
+  { id: "macro-strategist", name: "Macro Strategist", icon: "landmark", role: "Interprets macroeconomic data and central bank policy", currentFocus: "Fed rate decision impact analysis — dovish signals detected", state: "active" as const, health: 93, confidence: 82, signalQuality: 89, influenceWeight: 0.14, advisoryBehavior: "decisive" as const, lastUpdate: new Date(Date.now() - 12 * 60000), reasoningSummary: "Dovish Fed signals support gold medium-term. Dollar weakness benefits both gold and oil. Watching next CPI release.", asset: "both" as const, agreements: ["Structural Analyst"], disagreements: ["Geopolitical Monitor"] },
+  { id: "volatility-guardian", name: "Volatility Guardian", icon: "activity", role: "Measures and predicts volatility regimes across assets", currentFocus: "Gold volatility compression — potential expansion zone approaching", state: "active" as const, health: 90, confidence: 79, signalQuality: 85, influenceWeight: 0.11, advisoryBehavior: "advisory" as const, lastUpdate: new Date(Date.now() - 6 * 60000), reasoningSummary: "Gold vol is compressing — expect expansion within 24-48h. Oil vol elevated but manageable. Recommend smaller position sizes.", asset: "both" as const, agreements: ["Risk Sentinel"], disagreements: ["Momentum Tracker"] },
+  { id: "sentiment-reader", name: "Sentiment Reader", icon: "heart", role: "Reads market sentiment from news, social, and positioning data", currentFocus: "Bullish sentiment surge in oil — crowding risk rising", state: "active" as const, health: 86, confidence: 73, signalQuality: 78, influenceWeight: 0.08, advisoryBehavior: "advisory" as const, lastUpdate: new Date(Date.now() - 15 * 60000), reasoningSummary: "Oil sentiment overly bullish — contrarian caution. Gold sentiment neutral which is actually healthy for longs.", asset: "both" as const, agreements: ["Geopolitical Monitor"], disagreements: [] },
+  { id: "capital-guardian", name: "Capital Guardian", icon: "wallet", role: "Protects capital allocation and manages drawdown limits", currentFocus: "Current drawdown at 2.1% — well within 5% ceiling", state: "active" as const, health: 97, confidence: 94, signalQuality: 96, influenceWeight: 0.13, advisoryBehavior: "veto" as const, lastUpdate: new Date(Date.now() - 4 * 60000), reasoningSummary: "Capital safety confirmed. Drawdown within limits. Ready for new allocations if signals align.", asset: "both" as const, agreements: ["Risk Sentinel"], disagreements: [] },
+  { id: "timing-oracle", name: "Timing Oracle", icon: "clock", role: "Optimizes entry and exit timing based on multi-timeframe analysis", currentFocus: "Searching for gold entry window — waiting for 4H candle confirmation", state: "active" as const, health: 89, confidence: 71, signalQuality: 82, influenceWeight: 0.09, advisoryBehavior: "advisory" as const, lastUpdate: new Date(Date.now() - 10 * 60000), reasoningSummary: "Gold entry timing not yet optimal — need 4H close above $2,335. Oil entry window open but closing.", asset: "both" as const, agreements: [], disagreements: [] },
+  { id: "pattern-detective", name: "Pattern Detective", icon: "search", role: "Identifies chart patterns, harmonic structures, and recurring setups", currentFocus: "Ascending triangle forming on gold daily — bullish continuation pattern", state: "active" as const, health: 92, confidence: 83, signalQuality: 88, influenceWeight: 0.10, advisoryBehavior: "supportive" as const, lastUpdate: new Date(Date.now() - 7 * 60000), reasoningSummary: "Gold ascending triangle at 78% completion. Oil showing bullish flag on 4H. Both patterns support long bias.", asset: "both" as const, agreements: ["Structural Analyst", "Momentum Tracker"], disagreements: [] },
+  { id: "correlation-weaver", name: "Correlation Weaver", icon: "network", role: "Tracks cross-asset correlations and divergences", currentFocus: "Gold-DXY inverse correlation weakening — anomaly detected", state: "alert" as const, health: 85, confidence: 68, signalQuality: 75, influenceWeight: 0.07, advisoryBehavior: "advisory" as const, lastUpdate: new Date(Date.now() - 20 * 60000), reasoningSummary: "Gold-DXY correlation breakdown detected. This could signal regime change. Oil-gold correlation stable. Monitoring closely.", asset: "both" as const, agreements: [], disagreements: ["Macro Strategist"] },
+  { id: "execution-strategist", name: "Execution Strategist", icon: "zap", role: "Plans and optimizes trade execution for best fill and minimal slippage", currentFocus: "Preparing oil long entry strategy — limit order ladder at $78.20-$78.50", state: "active" as const, health: 94, confidence: 90, signalQuality: 91, influenceWeight: 0.08, advisoryBehavior: "decisive" as const, lastUpdate: new Date(Date.now() - 1 * 60000), reasoningSummary: "Ready to execute oil long if confirmed. Using limit order ladder for optimal fill. Gold execution on standby.", asset: "both" as const, agreements: ["Capital Guardian", "Risk Sentinel"], disagreements: [] },
+];
+
+const router: IRouter = Router();
+
+router.get("/minds", (_req, res) => {
+  const data = GetMindsResponse.parse({
+    minds,
+    overallCoherence: 78,
+    conflictCount: 3,
+  });
+  res.json(data);
+});
+
+router.get("/minds/:mindId", (req, res) => {
+  const mind = minds.find(m => m.id === req.params.mindId);
+  if (!mind) {
+    res.status(404).json({ error: "Mind not found" });
+    return;
+  }
+  const data = GetMindByIdResponse.parse(mind);
+  res.json(data);
+});
+
+export default router;
