@@ -77,8 +77,8 @@ export const MOCK_TRADES: TradesList = {
 };
 
 export const MOCK_MARKET_DATA: MarketData = {
-  gold: { asset: "gold", currentPrice: 2362.10, change24h: 15.40, changePercent24h: 0.65, structuralBias: "bullish", volatilityState: "low", liquidityState: "deep", keyLevels: { support: [2350, 2325], resistance: [2380, 2400] }, activeScenarios: ["Steady climb to 2380", "Consolidation at current levels"], pendingConfirmations: ["DXY breaking 104"], blockedSetups: ["Short scalps blocked due to macro trend"], mindSummary: "High conviction bullish. Structural supports holding beautifully." },
-  oil: { asset: "oil", currentPrice: 81.90, change24h: -0.50, changePercent24h: -0.61, structuralBias: "neutral", volatilityState: "moderate", liquidityState: "normal", keyLevels: { support: [80.50, 78.00], resistance: [83.20, 84.50] }, activeScenarios: ["Range-bound between 80-83"], pendingConfirmations: ["EIA Inventory Data"], blockedSetups: ["Long entries blocked until clear support bounce"], mindSummary: "Conflicted. Awaiting catalyst." },
+  gold: { asset: "gold", currentPrice: 3038.00, change24h: 12.50, changePercent24h: 0.41, structuralBias: "bullish", volatilityState: "moderate", liquidityState: "deep", keyLevels: { support: [3020, 2980], resistance: [3060, 3100] }, activeScenarios: ["Steady climb toward 3100", "Consolidation at current levels"], pendingConfirmations: ["DXY breaking 104"], blockedSetups: ["Short scalps blocked due to macro trend"], mindSummary: "High conviction bullish. Structural supports holding beautifully." },
+  oil: { asset: "oil", currentPrice: 70.30, change24h: -0.50, changePercent24h: -0.71, structuralBias: "neutral", volatilityState: "moderate", liquidityState: "normal", keyLevels: { support: [69.00, 67.50], resistance: [72.00, 74.50] }, activeScenarios: ["Range-bound between 68-72"], pendingConfirmations: ["EIA Inventory Data"], blockedSetups: ["Long entries blocked until clear support bounce"], mindSummary: "Conflicted. Awaiting catalyst." },
   lastUpdate: new Date().toISOString()
 };
 

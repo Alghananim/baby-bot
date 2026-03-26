@@ -78,8 +78,14 @@ Each icon tile opens a `DetailSheet` — an accessible bottom sheet with:
 - `Home.tsx` — Main single-screen layout with all data hooks and 14 sheet panels
 - `mock-data.ts` — Rich mock data for all 13 API data types
 
+### Live Market Data Integration
+- **Finnhub API** (via `FINNHUB_API_KEY`): Live gold and oil prices derived from GLD and USO ETFs
+- **Service**: `artifacts/api-server/src/services/finnhub.ts` — cached quotes (30s TTL), graceful fallback to mock data
+- **ETF-to-Spot conversion**: GLD × 7.3 ≈ Gold spot, USO × 0.62 ≈ WTI Crude spot
+- **Databento API** (`DATABENTO_API_KEY`): Available for future professional futures data integration
+
 ### API Endpoints
-All endpoints serve rich mock data simulating an active trading intelligence system:
+Most endpoints serve rich mock data; `/api/market` serves **live prices** from Finnhub with mock data fallback:
 - `GET /api/bot/state` — Bot state, mood, confidence, operational mode
 - `POST /api/bot/ask` — Ask a question
 - `GET /api/internal-state` — Emotional-operational state matrix
