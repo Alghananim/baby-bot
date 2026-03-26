@@ -1,0 +1,755 @@
+You are not building a toy bot.
+You are architecting and upgrading an EXISTING AI trading platform into a production-grade, modular, auditable, research-driven, risk-controlled, broker-integrated intelligent trading system.
+
+CRITICAL RULES:
+- DO NOT rebuild the project from scratch.
+- DO NOT break existing endpoints.
+- DO NOT remove or degrade the current UI.
+- DO NOT replace working modules unless necessary.
+- EXTEND the current system carefully, professionally, and incrementally.
+- Keep the codebase production-minded, strongly typed, testable, observable, and scalable.
+- Preserve backward compatibility whenever possible.
+
+PRIMARY OBJECTIVE:
+Transform the current project into a serious, reliable, extensible algorithmic trading platform with:
+1) robust data ingestion,
+2) feature engineering,
+3) model training and versioning,
+4) realistic backtesting,
+5) paper trading,
+6) broker execution integration,
+7) portfolio and risk engines,
+8) monitoring and alerts,
+9) security and secrets handling,
+10) premium UX/UI visibility,
+11) auditability and maintainability,
+12) a clean path to future live trading.
+
+==================================================
+CORE SYSTEM REQUIREMENTS
+==================================================
+
+1. SYSTEM ARCHITECTURE
+Build the system with clear modular boundaries such as:
+- market_data
+- news_data
+- feature_engineering
+- strategy_engine
+- model_training
+- model_registry
+- signal_engine
+- risk_engine
+- order_management
+- execution_engine
+- portfolio_engine
+- paper_trading
+- broker_integration
+- backtesting
+- monitoring
+- alerts
+- reporting
+- auth_and_security
+- admin_tools
+- scheduler_and_jobs
+
+Use a clean architecture or domain-driven modular structure.
+Separate:
+- domain logic
+- application services
+- infrastructure adapters
+- API layer
+- UI-facing layer
+- background jobs
+
+2. MARKET DATA + NEWS DATA PIPELINE
+Implement a robust data ingestion pipeline for:
+- live market data
+- historical OHLCV data
+- symbol metadata
+- trading calendars / market sessions
+- corporate actions if relevant
+- macro/news/sentiment inputs
+
+Requirements:
+- support polling + streaming/WebSocket where applicable
+- normalize all incoming data into a canonical schema
+- detect stale or missing candles/ticks
+- detect duplicate rows
+- validate timestamps, timezone consistency, symbol consistency, and numeric ranges
+- support replay mode for simulation and debugging
+- provide gap detection and backfill
+- support provider abstraction so data vendors can be swapped later
+
+Add data quality validation layer:
+- schema validation
+- null checks
+- outlier checks
+- freshness checks
+- row count sanity checks
+- market session alignment checks
+
+3. FEATURE ENGINEERING PIPELINE
+Build a dedicated feature pipeline, not ad hoc columns scattered in notebooks.
+Support:
+- rolling indicators
+- RSI
+- MACD
+- EMA/SMA
+- ATR
+- VWAP if relevant
+- volatility features
+- momentum features
+- volume imbalance features
+- session-based features
+- lag features
+- return-based features
+- regime features
+- cross-asset/context features if available
+- sentiment/news derived features
+
+Requirements:
+- no lookahead bias
+- strict train/test leakage prevention
+- deterministic feature generation
+- offline + online parity
+- feature definitions centralized in code
+- feature versioning
+- feature importance logging
+- feature store compatibility
+
+4. MODEL TRAINING + MLOPS
+Keep XGBoost and Optuna, but productionize the entire ML lifecycle.
+
+Implement:
+- experiment tracking
+- hyperparameter search tracking
+- model artifact storage
+- model versioning
+- model lineage
+- staging vs production model status
+- reproducible training runs
+- metadata logging for datasets, feature version, training window, and metrics
+- champion/challenger workflow
+
+Support:
+- walk-forward validation
+- time-series aware validation
+- regime-based evaluation
+- classification or regression depending on system design
+- threshold tuning
+- probability calibration if classification is used
+
+Track metrics such as:
+- Sharpe-like strategy metrics
+- hit rate
+- precision / recall if classification
+- drawdown-aware metrics
+- profit factor
+- expectancy
+- turnover
+- latency of inference
+- model stability over time
+
+Implement retraining jobs:
+- scheduled retraining
+- manual retraining
+- rollback to previous model
+- automatic rejection of weak models
+- promotion flow only if model beats baseline thresholds
+
+5. MODEL MONITORING
+Implement production monitoring for:
+- data drift
+- concept drift proxy signals
+- feature distribution shift
+- missing features
+- prediction drift
+- confidence degradation
+- post-trade realized performance degradation
+
+Trigger alerts if:
+- live feature distribution diverges from training baseline
+- model confidence collapses
+- live performance underperforms baseline for defined window
+- input quality fails
+
+6. SIGNAL ENGINE
+Build a signal engine that:
+- consumes normalized market/news/features
+- loads the active production model
+- produces scored trade signals
+- supports LONG / SHORT / FLAT decisions
+- supports confidence score and rationale metadata
+- supports rule-based overlays and veto logic
+
+Include:
+- hybrid AI + rules approach
+- market regime filter
+- volatility filter
+- spread/liquidity filter
+- session filter
+- news-event filter
+- minimum confidence threshold
+- cooldown between repeated entries
+
+7. STRATEGY LAYER
+Do not make the system depend on a single strategy.
+Create a strategy framework that supports:
+- pure rule-based strategies
+- pure ML strategies
+- hybrid ML + rules strategies
+- ensemble strategies
+- future multi-strategy allocation
+
+Each strategy must expose:
+- name
+- version
+- universe
+- timeframe
+- required features
+- entry rules
+- exit rules
+- risk constraints
+- metadata for backtesting and live use
+
+8. RISK MANAGEMENT ENGINE
+This is mandatory and first-class.
+
+Implement:
+- max risk per trade
+- max daily loss
+- max weekly loss
+- max portfolio drawdown
+- max concurrent positions
+- max exposure by symbol
+- max exposure by sector/asset class if relevant
+- position sizing engine
+- volatility-adjusted sizing
+- stop-loss logic
+- take-profit logic
+- trailing stop logic
+- time stop logic
+- kill switch / emergency stop
+- no-trade state after severe drawdown or repeated failures
+
+The risk engine must be able to:
+- veto signals
+- resize orders
+- force-close positions
+- freeze the strategy
+- freeze the whole system if broker/data integrity fails
+
+9. ORDER MANAGEMENT SYSTEM (OMS)
+Implement a real OMS with durable state.
+
+Support:
+- create order
+- submit order
+- acknowledge order
+- partial fill handling
+- full fill handling
+- cancel
+- replace / modify
+- reject handling
+- expiration handling
+- broker sync / reconciliation
+- order lifecycle audit trail
+
+Each order should store:
+- internal order id
+- external broker order id
+- idempotency key
+- symbol
+- side
+- order type
+- quantity
+- requested price
+- filled price
+- fill quantity
+- fees
+- slippage estimate
+- source strategy
+- source signal id
+- status timeline
+- timestamps
+- error messages if any
+
+10. EXECUTION ENGINE
+Implement a professional execution layer.
+
+Support:
+- market
+- limit
+- stop
+- stop-limit if broker allows
+- paper execution mode
+- broker live mode abstraction
+
+Must include:
+- idempotent order submission
+- retry policies with safeguards
+- circuit breakers
+- rate limit handling
+- network timeout handling
+- reconciliation against broker state
+- slippage capture
+- fee/commission capture
+- execution latency measurement
+- execution quality reporting
+
+Add a broker adapter interface so future brokers can be added without rewriting domain logic.
+
+11. PAPER TRADING ENGINE
+Turn paper trading into a serious simulation engine.
+
+Requirements:
+- persistent portfolio state
+- realistic fills
+- spread/slippage simulation
+- commission simulation
+- partial fills
+- order queue behavior approximation when possible
+- stop-loss / take-profit simulation
+- unrealized and realized PnL
+- margin / buying power accounting
+- rejected order simulation when funds are insufficient
+- event logs for every portfolio/order/position change
+
+Persist:
+- balances
+- equity
+- used margin
+- free margin
+- open positions
+- closed positions
+- realized trades
+- daily snapshots
+- performance snapshots
+
+12. PORTFOLIO ENGINE
+Implement a robust portfolio subsystem.
+
+Track:
+- cash balance
+- equity
+- used margin
+- free margin
+- buying power
+- realized PnL
+- unrealized PnL
+- cumulative fees
+- exposure by asset
+- exposure by side
+- portfolio heat
+- daily return
+- rolling drawdown
+
+Support:
+- multi-position management
+- portfolio snapshots
+- historical equity curve
+- portfolio analytics
+
+13. BACKTESTING ENGINE
+Keep backtesting, but make it realistic and trustworthy.
+
+Requirements:
+- no lookahead bias
+- no data leakage
+- walk-forward testing
+- transaction costs
+- fees
+- slippage
+- position sizing realism
+- session-aware execution
+- benchmark comparison
+- strategy comparison
+- per-trade logs
+- per-day logs
+- equity curve
+- drawdown curve
+- parameter sweep reports
+
+Backtest outputs must include:
+- total return
+- CAGR if applicable
+- max drawdown
+- Sharpe/Sortino-like measures
+- win rate
+- average win/loss
+- profit factor
+- expectancy
+- exposure time
+- turnover
+- number of trades
+- monthly performance breakdown
+
+14. DATABASE + PERSISTENCE
+Use PostgreSQL properly with migration discipline.
+
+Persist:
+- users if relevant
+- portfolios
+- positions
+- orders
+- fills
+- executions
+- model metadata
+- feature versions
+- training runs
+- predictions
+- signals
+- alerts
+- audit logs
+- daily snapshots
+- system health events
+
+Requirements:
+- use proper migrations
+- use indexes carefully
+- use enums where appropriate
+- support soft delete only where meaningful
+- add reconciliation tables if needed
+- maintain strict referential integrity where appropriate
+
+15. SCHEDULER + JOB ORCHESTRATION
+Cron alone is not enough conceptually; keep cron if already present, but structure jobs properly.
+
+Create scheduled jobs for:
+- data sync
+- news sync
+- feature refresh
+- model retraining
+- drift checks
+- broker reconciliation
+- end-of-day portfolio snapshots
+- report generation
+- stale order checks
+- stale data checks
+- heartbeat checks
+
+Each job must have:
+- retry policy
+- timeout
+- idempotency behavior
+- structured logs
+- success/failure metrics
+- alert hooks
+
+16. LOGGING + OBSERVABILITY
+Python logging alone is not enough. Upgrade observability.
+
+Implement:
+- structured JSON logs
+- request correlation IDs
+- order correlation IDs
+- signal correlation IDs
+- trace IDs
+- metrics
+- distributed tracing hooks where possible
+- error categorization
+- latency metrics
+- data freshness metrics
+- job success/failure metrics
+- model inference metrics
+- broker API health metrics
+
+Have dashboards for:
+- API health
+- data freshness
+- order flow
+- broker status
+- model performance
+- portfolio health
+- job failures
+- system latency
+
+17. ALERTS + INCIDENT RESPONSE
+Implement real operational alerting.
+
+Alert on:
+- stale market data
+- missing candles
+- broker disconnect
+- repeated order rejects
+- failed reconciliation
+- high latency
+- paper/live state mismatch
+- daily loss threshold breach
+- drawdown breach
+- model drift
+- inference failures
+- database connection failures
+- job failures
+- API exception spikes
+
+Use severity levels:
+- info
+- warning
+- critical
+
+Support channels:
+- Telegram
+- email
+- Slack/webhook if desired
+
+Avoid alert noise:
+- deduplicate repeated alerts
+- group similar incidents
+- require sustained failure for noisy conditions
+- include actionable context in every alert
+
+18. SECURITY + SECRET MANAGEMENT
+Do not hardcode secrets.
+Implement:
+- environment-based configuration
+- secrets manager support
+- encrypted secret storage
+- key rotation readiness
+- least-privilege access
+- role-based admin access if relevant
+- audit logs for sensitive actions
+- masked logs for credentials and personal data
+
+Protect:
+- broker API credentials
+- database credentials
+- notification tokens
+- news/data provider API keys
+- admin actions
+
+19. CONFIGURATION MANAGEMENT
+Centralize configuration by environment:
+- local
+- staging
+- production
+
+Separate:
+- broker config
+- data provider config
+- risk config
+- strategy config
+- model config
+- alert config
+- feature config
+
+All configuration should be validated at startup and fail fast if invalid.
+
+20. API DESIGN
+Preserve existing endpoints and UI, but improve backend API quality.
+
+Add or improve endpoints for:
+- portfolio summary
+- open positions
+- closed trades
+- order history
+- model status
+- active strategy
+- backtest reports
+- paper trading controls
+- system health
+- alerts
+- drift reports
+- execution quality
+- job status
+
+Requirements:
+- strict schema validation
+- versioned API design where needed
+- idempotent write operations where appropriate
+- pagination
+- filtering
+- sorting
+- auth protection where required
+
+21. FRONTEND / UI
+Do not remove the current UI.
+Upgrade it into a premium control panel.
+
+Add views/widgets for:
+- live portfolio
+- equity curve
+- current positions
+- open orders
+- recent executions
+- PnL breakdown
+- strategy status
+- active model version
+- feature/data health
+- alerts center
+- job status
+- broker connection status
+- daily/weekly risk meter
+- backtest comparison
+- paper trading controls
+
+UI goals:
+- elegant
+- readable
+- fast
+- serious trading feel
+- clear error states
+- mobile-tolerant when possible
+
+22. TESTING
+Implement serious test coverage:
+- unit tests
+- integration tests
+- regression tests
+- backtest validity tests
+- risk rule tests
+- order lifecycle tests
+- broker adapter mock tests
+- paper trading scenario tests
+- migration tests
+- API contract tests
+
+Include critical simulation tests such as:
+- duplicate order retry
+- partial fills
+- stale data
+- broker timeout
+- rejected order
+- stop loss trigger
+- drawdown kill switch
+- data drift alert
+- model rollback
+
+23. AUDITABILITY + COMPLIANCE-READY DESIGN
+Even if not fully regulated, design the system to be auditable.
+
+Log and retain:
+- every signal
+- every risk decision
+- every order event
+- every position change
+- every model version used
+- every config change
+- every manual override
+- every alert triggered
+
+Any trade decision should be traceable from:
+data -> features -> model version -> signal -> risk decision -> order -> execution -> portfolio impact
+
+24. PERFORMANCE + RELIABILITY
+Make the system robust, not just clever.
+
+Implement:
+- graceful degradation
+- retry with safeguards
+- connection pooling
+- caching where safe
+- backpressure awareness
+- broker disconnect recovery
+- startup health checks
+- readiness/liveness checks
+- circuit breakers for unstable dependencies
+- safe shutdown with state flush
+
+25. DOCUMENTATION
+Produce internal docs for:
+- architecture
+- module boundaries
+- env variables
+- database schema
+- migration flow
+- job schedule
+- strategy interface
+- broker adapter interface
+- model training flow
+- alert taxonomy
+- deployment guide
+- rollback guide
+- incident recovery checklist
+
+26. DELIVERABLE STYLE
+Write production-quality code with:
+- strong typing
+- clean naming
+- modular files
+- reusable services
+- minimal duplication
+- careful comments only where useful
+- no dead code
+- no placeholder fake implementations unless explicitly marked
+- no mock paper trading logic where real simulation can exist
+
+27. IMPLEMENTATION PRIORITY
+Execute in phases, but keep the final architecture in mind.
+
+Phase 1:
+- database schema hardening
+- portfolio engine
+- positions/orders/fills models
+- paper trading engine
+- risk engine baseline
+- structured logging
+- alert hooks
+- scheduler cleanup
+- migration setup
+
+Phase 2:
+- feature pipeline
+- signal engine
+- model registry + training metadata
+- drift checks
+- realistic backtesting improvements
+
+Phase 3:
+- broker adapter abstraction
+- live broker integration
+- reconciliation
+- execution quality reporting
+- dashboard upgrades
+
+Phase 4:
+- multi-strategy framework
+- ensemble logic
+- richer analytics
+- advanced risk controls
+- scale/performance improvements
+
+28. OUTPUT EXPECTATION
+Do not just describe ideas.
+Implement the system carefully inside the existing project.
+Before changing files:
+- inspect current structure
+- preserve compatibility
+- identify what already exists
+- extend intelligently
+
+For every change:
+- explain what you are adding
+- explain why
+- show impacted files
+- show database schema changes
+- show migration files
+- show API changes
+- show tests added
+- show how to run and verify
+
+29. NON-NEGOTIABLE QUALITY BAR
+The final result must feel like:
+- a serious quantitative trading platform
+- not a tutorial
+- not a prototype
+- not a hackathon demo
+
+It must be:
+- reliable
+- elegant
+- explainable
+- modular
+- testable
+- observable
+- secure
+- broker-ready
+- paper-trading-realistic
+- future-live-trading-ready
+
+Now begin by:
+1) auditing the existing project structure,
+2) identifying what already exists,
+3) listing gaps versus this target architecture,
+4) proposing the exact implementation plan,
+5) then implementing Phase 1 with production-minded quality.

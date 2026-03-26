@@ -3,9 +3,11 @@ import cors from "cors";
 import pinoHttp from "pino-http";
 import router from "./routes";
 import { logger } from "./lib/logger";
+import { correlationMiddleware } from "./middleware/correlation";
 
 const app: Express = express();
 
+app.use(correlationMiddleware);
 app.use(
   pinoHttp({
     logger,

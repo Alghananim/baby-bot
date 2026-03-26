@@ -27,6 +27,11 @@ import paperTradingRouter from "./paper-trading";
 import auditLogRouter from "./audit-log";
 import performanceReviewRouter from "./performance-review";
 import databentoRouter from "./databento";
+import portfolioRouter from "./portfolio";
+import ordersRouter from "./orders";
+import paperTradingV2Router from "./paper-trading-v2";
+import riskV2Router from "./risk-v2";
+import alertsV2Router from "./alerts-v2";
 
 const router: IRouter = Router();
 
@@ -58,5 +63,10 @@ router.use(paperTradingRouter);
 router.use(auditLogRouter);
 router.use(performanceReviewRouter);
 router.use(databentoRouter);
+router.use("/portfolio", portfolioRouter);
+router.use("/orders", ordersRouter);
+router.use("/paper/v2", paperTradingV2Router);
+router.use("/risk/v2", riskV2Router);
+router.use("/alerts/v2", alertsV2Router);
 
 export default router;
