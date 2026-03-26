@@ -1,6 +1,7 @@
 import { Router, type IRouter } from "express";
 import { GetMarketDataResponse } from "@workspace/api-zod";
 import { getBothQuotes } from "../services/finnhub.js";
+import { recordMarketFetch } from "../services/heartbeat.js";
 
 const router: IRouter = Router();
 
@@ -94,6 +95,8 @@ router.get("/market", async (_req, res) => {
       structuralBias: deriveBias(oilLive.changePercent24h),
       volatilityState: deriveVolatility(oilLive.high, oilLive.low, oilLive.currentPrice),
     } : MOCK_OIL;
+
+    recordMarketFetch();
 
     const data = GetMarketDataResponse.parse({
       gold: goldData,

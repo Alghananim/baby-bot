@@ -1,19 +1,27 @@
 import { useState, useCallback, useEffect } from "react";
 import { BabyBot, type BabyMood } from "@/components/BabyBot";
 import { DetailSheet, DetailRow, DetailText, DetailBadge, DetailCard } from "@/components/DetailSheet";
+import { HeartbeatIndicator, HeartbeatBpm, LastUpdateTime } from "@/components/HeartbeatIndicator";
 import {
   useGetBotState, useGetPerformance, useGetMinds, useGetMarketData,
   useGetTrades, useGetAlerts, useGetSources, useGetInternalState,
   useGetLearningReview, useAskBot
 } from "@workspace/api-client-react";
 import {
+  useDecisions, useRefusals, useSystemHealth, useEmergencyState, useEmergencyFreeze, useEmergencyUnfreeze,
+  type DecisionRecord, type RefusalRecord, type ActiveBlock, type HealthDimensionStatus,
+} from "@/hooks/use-baby-api";
+import {
   MOCK_BOT_STATE, MOCK_PERFORMANCE, MOCK_MINDS, MOCK_MARKET_DATA,
-  MOCK_TRADES, MOCK_ALERTS, MOCK_SOURCES, MOCK_INTERNAL_STATE, MOCK_LEARNING
+  MOCK_TRADES, MOCK_ALERTS, MOCK_SOURCES, MOCK_INTERNAL_STATE, MOCK_LEARNING,
+  MOCK_OWNER_CONTROLS,
 } from "@/lib/mock-data";
 import {
   Brain, Heart, Activity, ArrowUpDown, TrendingUp, TrendingDown,
   Smile, Send, Sparkles, LineChart, Shield, Database,
-  Bell, Zap, DollarSign, BookOpen, Search
+  Bell, Zap, DollarSign, BookOpen, Search,
+  Coins, Droplets, Terminal, FileCheck, ShieldOff,
+  Snowflake, SlidersHorizontal, BarChart3,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
@@ -60,17 +68,55 @@ function IconTile({ icon: Icon, label, value, color, sub, onClick }: IconTileDat
   );
 }
 
+function outcomeColor(outcome: string): "success" | "danger" | "warning" | "default" {
+  switch (outcome) {
+    case "approved": return "success";
+    case "refused": case "blocked": case "frozen": return "danger";
+    case "delayed": return "warning";
+    default: return "default";
+  }
+}
+
+function stageLabel(stage: string): string {
+  const map: Record<string, string> = {
+    idle: "Idle", monitoring: "Monitoring", watchingSetup: "Watching Setup",
+    awaitingSourceConfirmation: "Awaiting Source", awaitingTechnicalConfirmation: "Awaiting Technical",
+    awaitingTimingConfirmation: "Awaiting Timing", underReview: "Under Review",
+    approvedAdvisory: "Advisory", approvedPaper: "Paper Trade", approvedLive: "Live Approved",
+    delayed: "Delayed", blocked: "Blocked", riskRejected: "Risk Rejected",
+    frozen: "Frozen", postTradeReview: "Post-Trade Review",
+  };
+  return map[stage] ?? stage;
+}
+
+function timeAgo(ts: string): string {
+  const s = Math.floor((Date.now() - new Date(ts).getTime()) / 1000);
+  if (s < 60) return `${s}s ago`;
+  if (s < 3600) return `${Math.floor(s / 60)}m ago`;
+  if (s < 86400) return `${Math.floor(s / 3600)}h ago`;
+  return `${Math.floor(s / 86400)}d ago`;
+}
+
 export default function Home() {
   const { data: bot = MOCK_BOT_STATE } = useGetBotState({ query: { initialData: MOCK_BOT_STATE } });
   const { data: perf = MOCK_PERFORMANCE } = useGetPerformance({ query: { initialData: MOCK_PERFORMANCE } });
   const { data: minds = MOCK_MINDS } = useGetMinds({ query: { initialData: MOCK_MINDS } });
-  const { data: market = MOCK_MARKET_DATA } = useGetMarketData({ query: { initialData: MOCK_MARKET_DATA } });
+  const { data: market = MOCK_MARKET_DATA } = useGetMarketData({ query: { initialData: MOCK_MARKET_DATA, refetchInterval: 30000 } });
   const { data: trades = MOCK_TRADES } = useGetTrades({ query: { initialData: MOCK_TRADES } });
   const { data: alerts = MOCK_ALERTS } = useGetAlerts({ query: { initialData: MOCK_ALERTS } });
   const { data: sources = MOCK_SOURCES } = useGetSources({ query: { initialData: MOCK_SOURCES } });
   const { data: internal = MOCK_INTERNAL_STATE } = useGetInternalState({ query: { initialData: MOCK_INTERNAL_STATE } });
   const { data: learning = MOCK_LEARNING } = useGetLearningReview({ query: { initialData: MOCK_LEARNING } });
   const askMutation = useAskBot();
+
+  const { data: decisions } = useDecisions();
+  const { data: refusals } = useRefusals();
+  const { data: sysHealth } = useSystemHealth();
+  const { data: emergencyState, refetch: refetchEmergency } = useEmergencyState();
+  const freezeMutation = useEmergencyFreeze();
+  const unfreezeMutation = useEmergencyUnfreeze();
+
+  const isFrozen = emergencyState?.isFrozen ?? false;
 
   const [question, setQuestion] = useState("");
   const [response, setResponse] = useState<{ q: string; a: string } | null>(null);
@@ -90,7 +136,7 @@ export default function Home() {
         onSuccess: (res) => { setResponse({ q, a: res.answer }); setMood("happy"); },
         onError: () => {
           setTimeout(() => {
-            setResponse({ q, a: "Gold looks strong at support. Watching for a bounce around $2,350. Risk stays within safe bounds." });
+            setResponse({ q, a: "Gold looks strong at support. Watching for a bounce around $3,020. Risk stays within safe bounds." });
             setMood("happy");
           }, 800);
         },
@@ -109,7 +155,7 @@ export default function Home() {
 
   const winCount = perf.profitableTrades ?? Math.round((perf.winRate / 100) * perf.totalTrades);
   const lossCount = perf.losingTrades ?? perf.totalTrades - winCount;
-  const healthPct = Math.round((bot.confidence + bot.awarenessLevel) / 2);
+  const healthScore = sysHealth?.overallScore ?? Math.round((bot.confidence + bot.awarenessLevel) / 2);
   const isActive = bot.operationalMode === "autonomous" || bot.operationalMode === "supervised";
   const activeMindsList = minds.minds?.filter(m => m.state === "active") ?? [];
   const alertMindsList = minds.minds?.filter(m => m.state === "alert") ?? [];
@@ -119,6 +165,9 @@ export default function Home() {
   const oilPrice = market.oil?.currentPrice ?? 0;
   const goldChange = market.gold?.changePercent24h ?? 0;
   const oilChange = market.oil?.changePercent24h ?? 0;
+  const lastDecision = decisions?.lastDecision ?? null;
+  const refusalCount = refusals?.totalRefusals ?? 0;
+  const currentBlocks = refusals?.currentBlocks ?? [];
 
   const moodLabel = (() => {
     switch (mood) {
@@ -129,7 +178,7 @@ export default function Home() {
     }
   })();
 
-  const stateLabel = (() => {
+  const stateLabelText = (() => {
     const s = internal.primaryState;
     if (!s) return "Monitoring";
     const map: Record<string, string> = {
@@ -141,21 +190,33 @@ export default function Home() {
     return map[s] ?? s.replace(/([A-Z])/g, " $1").trim();
   })();
 
+  const modeLabelMap: Record<string, string> = {
+    autonomous: "Auto", supervised: "Supervised", advisory: "Advisory", manual: "Manual", paper: "Paper",
+  };
+
   const tiles: IconTileData[] = [
     { id: "mind", icon: Brain, label: "Mind", value: `${activeMindsList.length}/${minds.minds?.length ?? 12}`, color: "bg-violet-500", sub: "active", botMood: "thinking" },
-    { id: "health", icon: Heart, label: "Health", value: `${healthPct}%`, color: "bg-pink-500", sub: "system", botMood: "confident" },
+    { id: "health", icon: Heart, label: "Health", value: `${healthScore}%`, color: "bg-pink-500", sub: sysHealth?.overallStatus ?? "system", botMood: "confident" },
     { id: "activity", icon: Activity, label: "Active", value: isActive ? "Live" : "Off", color: isActive ? "bg-emerald-500" : "bg-zinc-500", sub: bot.operationalMode, botMood: "analyzing" },
     { id: "trades", icon: ArrowUpDown, label: "Trades", value: `${perf.totalTrades}`, color: "bg-sky-500", sub: `${openTrades.length} open`, botMood: "analyzing" },
     { id: "wins", icon: TrendingUp, label: "Wins", value: `${winCount}`, color: "bg-emerald-500", sub: `${perf.winRate}%`, botMood: "excited" },
     { id: "losses", icon: TrendingDown, label: "Losses", value: `${lossCount}`, color: "bg-red-400", sub: "total", botMood: "concerned" },
     { id: "mood", icon: Smile, label: "Mood", value: moodLabel, color: "bg-amber-400", sub: `${internal.calmnessScore}% calm` },
-    { id: "market", icon: LineChart, label: "Market", value: `$${goldPrice.toFixed(0)}`, color: "bg-amber-500", sub: "XAU", botMood: "alert" },
+    { id: "goldNow", icon: Coins, label: "Gold", value: `$${goldPrice.toFixed(0)}`, color: "bg-yellow-500", sub: `${goldChange >= 0 ? "+" : ""}${goldChange.toFixed(1)}%`, botMood: "analyzing" },
+    { id: "oilNow", icon: Droplets, label: "Oil", value: `$${oilPrice.toFixed(1)}`, color: "bg-orange-600", sub: `${oilChange >= 0 ? "+" : ""}${oilChange.toFixed(1)}%`, botMood: "analyzing" },
+    { id: "market", icon: LineChart, label: "Market", value: market.gold?.structuralBias === "bullish" ? "Bull" : market.gold?.structuralBias === "bearish" ? "Bear" : "Neutral", color: "bg-amber-500", sub: "regime", botMood: "alert" },
     { id: "risk", icon: Shield, label: "Risk", value: `${internal.dangerLevel}%`, color: internal.dangerLevel > 30 ? "bg-red-500" : "bg-teal-500", sub: "exposure", botMood: "concerned" },
     { id: "sources", icon: Database, label: "Sources", value: `${sources.overallDataIntegrity}%`, color: "bg-indigo-500", sub: "integrity", botMood: "analyzing" },
     { id: "alerts", icon: Bell, label: "Alerts", value: `${alerts.alerts?.length ?? 0}`, color: "bg-orange-500", sub: alerts.unreadCount ? `${alerts.unreadCount} new` : "clear", botMood: "alert" },
-    { id: "status", icon: Zap, label: "Status", value: stateLabel, color: "bg-purple-500", sub: "now", botMood: "analyzing" },
+    { id: "status", icon: Zap, label: "Status", value: stateLabelText, color: "bg-purple-500", sub: "now", botMood: "analyzing" },
     { id: "profit", icon: DollarSign, label: "Profit", value: `$${(perf.totalReturn / 1000).toFixed(1)}k`, color: perf.totalReturn >= 0 ? "bg-emerald-500" : "bg-red-500", sub: `${perf.totalReturnPercent > 0 ? "+" : ""}${perf.totalReturnPercent}%`, botMood: perf.totalReturn >= 0 ? "excited" : "concerned" },
     { id: "memory", icon: BookOpen, label: "Memory", value: `${learning.recentLessons?.length ?? 0}`, color: "bg-rose-400", sub: "lessons", botMood: "thinking" },
+    { id: "lastDecision", icon: FileCheck, label: "Decision", value: lastDecision ? (lastDecision.outcome === "approved" ? "✓" : "✗") : "—", color: lastDecision?.outcome === "approved" ? "bg-emerald-500" : lastDecision?.outcome === "refused" ? "bg-red-500" : "bg-zinc-500", sub: lastDecision ? timeAgo(lastDecision.timestamp) : "none", botMood: "thinking" },
+    { id: "whyNoTrade", icon: ShieldOff, label: "Refusals", value: `${refusalCount}`, color: "bg-rose-600", sub: `${currentBlocks.length} block${currentBlocks.length !== 1 ? "s" : ""}`, botMood: "concerned" },
+    { id: "freeze", icon: Snowflake, label: "Freeze", value: isFrozen ? "ON" : "Safe", color: isFrozen ? "bg-cyan-500" : "bg-slate-600", sub: isFrozen ? "frozen" : "normal", botMood: "alert" },
+    { id: "mode", icon: SlidersHorizontal, label: "Mode", value: modeLabelMap[bot.operationalMode] ?? bot.operationalMode, color: "bg-violet-600", sub: "execution", botMood: "confident" },
+    { id: "command", icon: Terminal, label: "Command", value: "⌘", color: "bg-pink-600", sub: "actions", botMood: "confident" },
+    { id: "analyze", icon: BarChart3, label: "Analyze", value: decisions?.currentStage ? stageLabel(decisions.currentStage).split(" ")[0] : "—", color: "bg-blue-600", sub: `${decisions?.pendingSetups ?? 0} setup${(decisions?.pendingSetups ?? 0) !== 1 ? "s" : ""}`, botMood: "analyzing" },
   ];
 
   return (
@@ -167,16 +228,14 @@ export default function Home() {
       <div className="relative z-10 flex-1 overflow-y-auto no-scrollbar">
         <div className="flex items-center justify-between px-5 pt-3 pb-1">
           <div className="flex items-center gap-2">
-            <motion.div
-              animate={{ scale: [1, 1.3, 1] }}
-              transition={{ duration: 2, repeat: Infinity }}
-              className="w-2 h-2 rounded-full bg-emerald-400"
-            />
+            <HeartbeatIndicator />
             <span className="text-[10px] text-white/40 font-semibold uppercase tracking-wider">
               {bot.operationalMode} · {bot.uptime}
             </span>
+            <HeartbeatBpm />
           </div>
           <div className="flex items-center gap-3">
+            <LastUpdateTime />
             <span className="text-[10px] text-white/30 font-medium">
               Confidence {bot.confidence}%
             </span>
@@ -219,14 +278,14 @@ export default function Home() {
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3 }}
-          className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-7 gap-2 px-4 pb-4"
+          className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-7 lg:grid-cols-8 gap-2 px-4 pb-4"
         >
           {tiles.map((tile, i) => (
             <motion.div
               key={tile.id}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3 + i * 0.03 }}
+              transition={{ delay: 0.3 + i * 0.025 }}
             >
               <IconTile {...tile} onClick={() => openSheet(tile.id, tile.botMood)} />
             </motion.div>
@@ -301,14 +360,31 @@ export default function Home() {
 
         {activeSheet === "health" && (
           <DetailSheet open onClose={closeSheet} title="System Health" icon={Heart} iconColor="bg-pink-500">
-            <DetailRow label="Overall Health" value={`${healthPct}%`} accent />
-            <DetailRow label="Confidence" value={`${bot.confidence}%`} positive={bot.confidence > 85} />
-            <DetailRow label="Awareness Level" value={`${bot.awarenessLevel}%`} />
-            <DetailRow label="Data Integrity" value={`${sources.overallDataIntegrity}%`} positive={sources.overallDataIntegrity > 95} />
-            <DetailRow label="Calmness Score" value={`${internal.calmnessScore}%`} />
-            <DetailRow label="Mental Workload" value={`${internal.mentalWorkload}%`} />
-            <DetailRow label="System Status" value={bot.isAlive ? "Operational" : "Offline"} positive={bot.isAlive} />
-            <DetailRow label="Uptime" value={bot.uptime} />
+            <DetailRow label="Overall Score" value={`${healthScore}%`} accent positive={healthScore >= 90} />
+            <DetailRow label="Status" value={sysHealth?.overallStatus ?? "healthy"} positive={sysHealth?.overallStatus === "healthy"} />
+            <DetailRow label="Checks Performed" value={sysHealth?.checksPerformed ?? 0} />
+            <DetailRow label="Issues" value={sysHealth?.issueCount ?? 0} negative={(sysHealth?.issueCount ?? 0) > 0} />
+            <DetailRow label="Warnings" value={sysHealth?.warningCount ?? 0} negative={(sysHealth?.warningCount ?? 0) > 0} />
+            {sysHealth?.dimensions?.map((dim: HealthDimensionStatus) => (
+              <DetailCard key={dim.dimension}>
+                <div className="flex items-center justify-between mb-1.5">
+                  <span className="text-xs text-white font-bold">{dim.label}</span>
+                  <DetailBadge variant={dim.status === "healthy" ? "success" : dim.status === "degraded" ? "warning" : "danger"}>
+                    {dim.score}%
+                  </DetailBadge>
+                </div>
+                <p className="text-[10px] text-white/40 mb-2">{dim.details}</p>
+                {dim.components.map((c, ci) => (
+                  <div key={ci} className="flex items-center justify-between py-1">
+                    <span className="text-[10px] text-white/50">{c.name}</span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] text-white/40">{c.value}</span>
+                      <div className={cn("w-1.5 h-1.5 rounded-full", c.status === "ok" ? "bg-emerald-400" : c.status === "warning" ? "bg-amber-400" : "bg-red-400")} />
+                    </div>
+                  </div>
+                ))}
+              </DetailCard>
+            ))}
           </DetailSheet>
         )}
 
@@ -376,7 +452,7 @@ export default function Home() {
 
         {activeSheet === "mood" && (
           <DetailSheet open onClose={closeSheet} title="Internal State" icon={Smile} iconColor="bg-amber-400">
-            <DetailRow label="Primary State" value={stateLabel} accent />
+            <DetailRow label="Primary State" value={stateLabelText} accent />
             <DetailRow label="Secondary" value={internal.secondaryState ?? "Monitoring"} />
             <DetailRow label="Attention Level" value={`${internal.attentionLevel}%`} />
             <DetailRow label="Confidence" value={`${internal.confidenceAtmosphere}%`} />
@@ -388,8 +464,76 @@ export default function Home() {
           </DetailSheet>
         )}
 
+        {activeSheet === "goldNow" && (
+          <DetailSheet open onClose={closeSheet} title="Gold Now" icon={Coins} iconColor="bg-yellow-500">
+            <DetailCard>
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-sm text-white font-bold">XAU/USD (Gold)</span>
+                <DetailBadge variant={goldChange >= 0 ? "success" : "danger"}>
+                  {goldChange >= 0 ? "+" : ""}{goldChange.toFixed(2)}%
+                </DetailBadge>
+              </div>
+              <p className="text-3xl font-bold text-white font-display">${goldPrice.toFixed(2)}</p>
+              <p className="text-[10px] text-white/30 mt-1">
+                24h Change: {market.gold?.change24h >= 0 ? "+" : ""}${market.gold?.change24h?.toFixed(2)}
+              </p>
+            </DetailCard>
+            <DetailRow label="Structural Bias" value={market.gold?.structuralBias ?? "—"} accent />
+            <DetailRow label="Volatility" value={market.gold?.volatilityState ?? "—"} />
+            <DetailRow label="Liquidity" value={market.gold?.liquidityState ?? "—"} />
+            <DetailCard>
+              <p className="text-[9px] text-white/30 font-semibold uppercase tracking-wider mb-2">Key Levels</p>
+              <DetailRow label="Support" value={market.gold?.keyLevels?.support?.map(s => `$${s}`).join(", ") ?? "—"} />
+              <DetailRow label="Resistance" value={market.gold?.keyLevels?.resistance?.map(r => `$${r}`).join(", ") ?? "—"} />
+            </DetailCard>
+            {market.gold?.activeScenarios && market.gold.activeScenarios.length > 0 && (
+              <DetailCard>
+                <p className="text-[9px] text-white/30 font-semibold uppercase tracking-wider mb-2">Active Scenarios</p>
+                {market.gold.activeScenarios.map((s, i) => (
+                  <p key={i} className="text-[10px] text-white/60 py-0.5">• {s}</p>
+                ))}
+              </DetailCard>
+            )}
+            <DetailText>{market.gold?.mindSummary}</DetailText>
+          </DetailSheet>
+        )}
+
+        {activeSheet === "oilNow" && (
+          <DetailSheet open onClose={closeSheet} title="Oil Now" icon={Droplets} iconColor="bg-orange-600">
+            <DetailCard>
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-sm text-white font-bold">WTI Crude Oil</span>
+                <DetailBadge variant={oilChange >= 0 ? "success" : "danger"}>
+                  {oilChange >= 0 ? "+" : ""}{oilChange.toFixed(2)}%
+                </DetailBadge>
+              </div>
+              <p className="text-3xl font-bold text-white font-display">${oilPrice.toFixed(2)}</p>
+              <p className="text-[10px] text-white/30 mt-1">
+                24h Change: {market.oil?.change24h >= 0 ? "+" : ""}${market.oil?.change24h?.toFixed(2)}
+              </p>
+            </DetailCard>
+            <DetailRow label="Structural Bias" value={market.oil?.structuralBias ?? "—"} accent />
+            <DetailRow label="Volatility" value={market.oil?.volatilityState ?? "—"} />
+            <DetailRow label="Liquidity" value={market.oil?.liquidityState ?? "—"} />
+            <DetailCard>
+              <p className="text-[9px] text-white/30 font-semibold uppercase tracking-wider mb-2">Key Levels</p>
+              <DetailRow label="Support" value={market.oil?.keyLevels?.support?.map(s => `$${s}`).join(", ") ?? "—"} />
+              <DetailRow label="Resistance" value={market.oil?.keyLevels?.resistance?.map(r => `$${r}`).join(", ") ?? "—"} />
+            </DetailCard>
+            {market.oil?.activeScenarios && market.oil.activeScenarios.length > 0 && (
+              <DetailCard>
+                <p className="text-[9px] text-white/30 font-semibold uppercase tracking-wider mb-2">Active Scenarios</p>
+                {market.oil.activeScenarios.map((s, i) => (
+                  <p key={i} className="text-[10px] text-white/60 py-0.5">• {s}</p>
+                ))}
+              </DetailCard>
+            )}
+            <DetailText>{market.oil?.mindSummary}</DetailText>
+          </DetailSheet>
+        )}
+
         {activeSheet === "market" && (
-          <DetailSheet open onClose={closeSheet} title="Market Prices" icon={LineChart} iconColor="bg-amber-500">
+          <DetailSheet open onClose={closeSheet} title="Market Analysis" icon={LineChart} iconColor="bg-amber-500">
             <DetailCard>
               <div className="flex items-center justify-between mb-2">
                 <span className="text-sm text-white font-bold">XAU/USD (Gold)</span>
@@ -412,6 +556,22 @@ export default function Home() {
               <p className="text-[10px] text-white/30 mt-1">Bias: {market.oil?.structuralBias} · Vol: {market.oil?.volatilityState}</p>
               <DetailText>{market.oil?.mindSummary}</DetailText>
             </DetailCard>
+            {market.gold?.pendingConfirmations && market.gold.pendingConfirmations.length > 0 && (
+              <DetailCard>
+                <p className="text-[9px] text-white/30 font-semibold uppercase tracking-wider mb-2">Pending Confirmations</p>
+                {[...(market.gold?.pendingConfirmations ?? []), ...(market.oil?.pendingConfirmations ?? [])].map((c, i) => (
+                  <p key={i} className="text-[10px] text-amber-400/80 py-0.5">⏳ {c}</p>
+                ))}
+              </DetailCard>
+            )}
+            {market.gold?.blockedSetups && market.gold.blockedSetups.length > 0 && (
+              <DetailCard>
+                <p className="text-[9px] text-white/30 font-semibold uppercase tracking-wider mb-2">Blocked Setups</p>
+                {[...(market.gold?.blockedSetups ?? []), ...(market.oil?.blockedSetups ?? [])].map((b, i) => (
+                  <p key={i} className="text-[10px] text-red-400/80 py-0.5">🚫 {b}</p>
+                ))}
+              </DetailCard>
+            )}
           </DetailSheet>
         )}
 
@@ -423,6 +583,20 @@ export default function Home() {
             <DetailRow label="Gold Bias" value={bot.goldBias} />
             <DetailRow label="Oil Bias" value={bot.oilBias} />
             <DetailRow label="Trading Safe" value={internal.dangerLevel < 40 ? "Yes — verified" : "Caution advised"} positive={internal.dangerLevel < 40} negative={internal.dangerLevel >= 40} />
+            {currentBlocks.length > 0 && (
+              <DetailCard>
+                <p className="text-[9px] text-white/30 font-semibold uppercase tracking-wider mb-2">Active Blocks</p>
+                {currentBlocks.map((b: ActiveBlock, i) => (
+                  <div key={i} className="py-1.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs text-white/70">{b.label}</span>
+                      <DetailBadge variant={b.severity === "critical" ? "danger" : b.severity === "hard" ? "danger" : "warning"}>{b.severity}</DetailBadge>
+                    </div>
+                    <p className="text-[10px] text-white/40 mt-0.5">{b.reason}</p>
+                  </div>
+                ))}
+              </DetailCard>
+            )}
             <DetailText>Risk assessment is source-confirmed and updated in real-time based on market conditions, exposure levels, and volatility regime.</DetailText>
           </DetailSheet>
         )}
@@ -469,7 +643,7 @@ export default function Home() {
 
         {activeSheet === "status" && (
           <DetailSheet open onClose={closeSheet} title="Status Now" icon={Zap} iconColor="bg-purple-500">
-            <DetailRow label="Current State" value={stateLabel} accent />
+            <DetailRow label="Current State" value={stateLabelText} accent />
             <DetailRow label="Operation Mode" value={bot.operationalMode} />
             <DetailRow label="Thinking About" value={bot.thinkingAbout ?? "Idle"} />
             <DetailRow label="Heartbeat" value={`${bot.heartbeatBpm} BPM`} />
@@ -531,6 +705,257 @@ export default function Home() {
                 ))}
               </DetailCard>
             )}
+          </DetailSheet>
+        )}
+
+        {activeSheet === "lastDecision" && (
+          <DetailSheet open onClose={closeSheet} title="Last Decision" icon={FileCheck} iconColor={lastDecision?.outcome === "approved" ? "bg-emerald-500" : "bg-red-500"}>
+            {lastDecision ? (
+              <>
+                <DetailRow label="Outcome" value={lastDecision.outcome.toUpperCase()} positive={lastDecision.outcome === "approved"} negative={lastDecision.outcome === "refused"} accent />
+                <DetailRow label="Asset" value={lastDecision.asset.toUpperCase()} />
+                <DetailRow label="Direction" value={lastDecision.direction.toUpperCase()} />
+                <DetailRow label="Stage" value={stageLabel(lastDecision.stage)} />
+                <DetailRow label="Time" value={timeAgo(lastDecision.timestamp)} />
+                <DetailCard>
+                  <p className="text-[9px] text-white/30 font-semibold uppercase tracking-wider mb-2">Summary</p>
+                  <p className="text-xs text-white/70 leading-relaxed">{lastDecision.summary}</p>
+                </DetailCard>
+                <DetailCard>
+                  <p className="text-[9px] text-white/30 font-semibold uppercase tracking-wider mb-2">Reasoning Chain</p>
+                  <p className="text-xs text-white/60 leading-relaxed">{lastDecision.reasoning}</p>
+                </DetailCard>
+                <DetailCard>
+                  <p className="text-[9px] text-white/30 font-semibold uppercase tracking-wider mb-2">Scores</p>
+                  <DetailRow label="Confidence" value={`${lastDecision.confidenceScore}%`} positive={lastDecision.confidenceScore > 80} />
+                  <DetailRow label="Risk" value={`${lastDecision.riskScore}%`} negative={lastDecision.riskScore > 40} />
+                  <DetailRow label="Source Quality" value={`${lastDecision.sourceQualityScore}%`} positive={lastDecision.sourceQualityScore > 90} />
+                  <DetailRow label="Coordination" value={`${lastDecision.coordinationScore}%`} positive={lastDecision.coordinationScore > 70} />
+                </DetailCard>
+                <DetailCard>
+                  <p className="text-[9px] text-white/30 font-semibold uppercase tracking-wider mb-2">Minds</p>
+                  {lastDecision.alignedMinds.length > 0 && (
+                    <p className="text-[10px] text-emerald-400/80 py-0.5">✓ Aligned: {lastDecision.alignedMinds.join(", ")}</p>
+                  )}
+                  {lastDecision.opposedMinds.length > 0 && (
+                    <p className="text-[10px] text-red-400/80 py-0.5">✗ Opposed: {lastDecision.opposedMinds.join(", ")}</p>
+                  )}
+                </DetailCard>
+                {lastDecision.reviewNotes && (
+                  <DetailText>{lastDecision.reviewNotes}</DetailText>
+                )}
+              </>
+            ) : (
+              <DetailText>No decisions recorded yet.</DetailText>
+            )}
+            {decisions && decisions.recentDecisions.length > 1 && (
+              <DetailCard>
+                <p className="text-[9px] text-white/30 font-semibold uppercase tracking-wider mb-2">Recent History</p>
+                {decisions.recentDecisions.slice(1, 4).map((d: DecisionRecord) => (
+                  <div key={d.id} className="flex items-center justify-between py-1.5 border-b border-white/[0.04] last:border-0">
+                    <div>
+                      <p className="text-[10px] text-white/60">{d.summary.slice(0, 45)}...</p>
+                      <p className="text-[9px] text-white/30">{timeAgo(d.timestamp)}</p>
+                    </div>
+                    <DetailBadge variant={outcomeColor(d.outcome)}>{d.outcome}</DetailBadge>
+                  </div>
+                ))}
+              </DetailCard>
+            )}
+          </DetailSheet>
+        )}
+
+        {activeSheet === "whyNoTrade" && (
+          <DetailSheet open onClose={closeSheet} title="Why No Trade" icon={ShieldOff} iconColor="bg-rose-600">
+            <DetailRow label="Total Refusals" value={refusals?.totalRefusals ?? 0} accent />
+            <DetailRow label="Correct Refusals" value={refusals?.correctRefusals ?? 0} positive />
+            <DetailRow label="Incorrect" value={refusals?.incorrectRefusals ?? 0} negative />
+            <DetailRow label="Refusal Rate" value={`${refusals?.refusalRate ?? 0}%`} />
+            {currentBlocks.length > 0 && (
+              <DetailCard>
+                <p className="text-[9px] text-red-400/80 font-semibold uppercase tracking-wider mb-2">Active Blocks</p>
+                {currentBlocks.map((b: ActiveBlock, i) => (
+                  <div key={i} className="py-1.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs text-white/70">{b.label}</span>
+                      <DetailBadge variant={b.severity === "critical" ? "danger" : "warning"}>{b.affectsAsset}</DetailBadge>
+                    </div>
+                    <p className="text-[10px] text-white/40 mt-0.5">{b.reason}</p>
+                    <p className="text-[9px] text-white/25 mt-0.5">Since {timeAgo(b.since)}</p>
+                  </div>
+                ))}
+              </DetailCard>
+            )}
+            {refusals?.topReasons && refusals.topReasons.length > 0 && (
+              <DetailCard>
+                <p className="text-[9px] text-white/30 font-semibold uppercase tracking-wider mb-2">Top Refusal Reasons</p>
+                {refusals.topReasons.map((r, i) => (
+                  <div key={i} className="flex items-center justify-between py-1">
+                    <span className="text-[10px] text-white/60">{r.label}</span>
+                    <span className="text-[10px] text-white/40 font-bold">{r.count}x</span>
+                  </div>
+                ))}
+              </DetailCard>
+            )}
+            {refusals?.recentRefusals?.map((r: RefusalRecord) => (
+              <DetailCard key={r.id}>
+                <div className="flex items-center justify-between mb-1">
+                  <span className="text-xs text-white font-bold">{r.asset.toUpperCase()} {r.direction.toUpperCase()}</span>
+                  <DetailBadge variant={r.wasCorrect === true ? "success" : r.wasCorrect === false ? "danger" : "default"}>
+                    {r.wasCorrect === true ? "correct" : r.wasCorrect === false ? "wrong" : "pending"}
+                  </DetailBadge>
+                </div>
+                <p className="text-[10px] text-white/60">{r.reason}</p>
+                <p className="text-[9px] text-white/30 mt-1">{timeAgo(r.timestamp)} · Price: ${r.marketPriceAtRefusal}</p>
+                {r.whatWouldBeNeeded.length > 0 && (
+                  <div className="mt-2">
+                    <p className="text-[9px] text-white/25 font-semibold uppercase">What would be needed:</p>
+                    {r.whatWouldBeNeeded.map((w, wi) => (
+                      <p key={wi} className="text-[10px] text-amber-400/60 py-0.5">→ {w}</p>
+                    ))}
+                  </div>
+                )}
+              </DetailCard>
+            ))}
+            <DetailText>Refusal is not weakness — it is intelligence. Baby Bot protects capital by saying "not yet" when conditions are unsafe.</DetailText>
+          </DetailSheet>
+        )}
+
+        {activeSheet === "freeze" && (
+          <DetailSheet open onClose={closeSheet} title="Emergency Controls" icon={Snowflake} iconColor={isFrozen ? "bg-cyan-500" : "bg-slate-600"}>
+            <DetailRow label="Emergency State" value={isFrozen ? "FROZEN" : "Normal"} negative={isFrozen} positive={!isFrozen} accent />
+            <DetailRow label="System Protection" value="Active" positive />
+            <DetailCard>
+              <p className="text-[9px] text-white/30 font-semibold uppercase tracking-wider mb-3">Emergency Freeze</p>
+              <p className="text-xs text-white/60 leading-relaxed mb-4">
+                {isFrozen
+                  ? "All trading activity is halted. No new positions will be opened. Open positions are protected by existing stop-losses."
+                  : "System is operating normally. Emergency freeze will immediately halt all trading activity and protect capital."}
+              </p>
+              <button
+                onClick={() => {
+                  if (isFrozen) {
+                    unfreezeMutation.mutate(undefined, { onSuccess: () => refetchEmergency() });
+                  } else {
+                    freezeMutation.mutate(undefined, { onSuccess: () => refetchEmergency() });
+                  }
+                }}
+                disabled={freezeMutation.isPending || unfreezeMutation.isPending}
+                className={cn(
+                  "w-full py-3 rounded-xl font-bold text-sm transition-all",
+                  isFrozen
+                    ? "bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30"
+                    : "bg-red-500/20 text-red-400 hover:bg-red-500/30"
+                )}
+              >
+                {freezeMutation.isPending || unfreezeMutation.isPending ? "Processing..." : isFrozen ? "Unfreeze — Resume Operations" : "Activate Emergency Freeze"}
+              </button>
+            </DetailCard>
+            <DetailText>Emergency freeze is an instant safeguard. Use it when you need to halt all activity immediately. Baby Bot will protect existing positions and await your instructions.</DetailText>
+          </DetailSheet>
+        )}
+
+        {activeSheet === "mode" && (
+          <DetailSheet open onClose={closeSheet} title="Execution Mode" icon={SlidersHorizontal} iconColor="bg-violet-600">
+            <DetailRow label="Current Mode" value={bot.operationalMode} accent />
+            <DetailCard>
+              <p className="text-[9px] text-white/30 font-semibold uppercase tracking-wider mb-2">Available Modes</p>
+              {[
+                { mode: "advisory", desc: "Baby Bot recommends but never executes", icon: "📋" },
+                { mode: "paper", desc: "Simulated trades — no real execution", icon: "📄" },
+                { mode: "supervised", desc: "Baby Bot prepares, owner confirms", icon: "👁" },
+                { mode: "autonomous", desc: "Full execution within strict parameters", icon: "🤖" },
+              ].map(m => (
+                <div key={m.mode} className={cn(
+                  "flex items-start gap-2 py-2.5 border-b border-white/[0.04] last:border-0",
+                  m.mode === bot.operationalMode && "bg-white/[0.03] rounded-lg px-2 -mx-2"
+                )}>
+                  <span className="text-sm mt-0.5">{m.icon}</span>
+                  <div className="flex-1">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs text-white font-bold capitalize">{m.mode}</span>
+                      {m.mode === bot.operationalMode && <DetailBadge variant="success">active</DetailBadge>}
+                    </div>
+                    <p className="text-[10px] text-white/40 mt-0.5">{m.desc}</p>
+                  </div>
+                </div>
+              ))}
+            </DetailCard>
+            <DetailRow label="Execution Lock" value={MOCK_OWNER_CONTROLS.executionLock ? "Locked" : "Unlocked"} />
+            <DetailRow label="Manual Confirm Required" value={MOCK_OWNER_CONTROLS.manualConfirmationRequired ? "Yes" : "No"} />
+            <DetailRow label="Risk Ceiling" value={`${MOCK_OWNER_CONTROLS.riskCeiling}%`} />
+            <DetailRow label="Max Daily Trades" value={MOCK_OWNER_CONTROLS.maxDailyTrades} />
+            <DetailText>Execution mode controls how Baby Bot acts on decisions. In supervised mode, every trade requires your confirmation before execution.</DetailText>
+          </DetailSheet>
+        )}
+
+        {activeSheet === "command" && (
+          <DetailSheet open onClose={closeSheet} title="Command Center" icon={Terminal} iconColor="bg-pink-600">
+            <DetailCard>
+              <p className="text-[9px] text-white/30 font-semibold uppercase tracking-wider mb-3">Quick Actions</p>
+              {[
+                { label: "Refresh Market Data", desc: "Force-refresh gold and oil prices", action: "refresh" },
+                { label: "Run Health Check", desc: "Full system diagnostics", action: "health" },
+                { label: "Review Open Positions", desc: "Check all active trades", action: "positions" },
+                { label: "Check Source Integrity", desc: "Verify all data sources", action: "sources" },
+                { label: "Mind Coherence Report", desc: "Check mind alignment", action: "coherence" },
+              ].map((cmd) => (
+                <button
+                  key={cmd.action}
+                  onClick={() => { closeSheet(); setTimeout(() => openSheet(cmd.action === "positions" ? "trades" : cmd.action === "coherence" ? "mind" : cmd.action === "sources" ? "sources" : cmd.action === "health" ? "health" : "market"), 300); }}
+                  className="w-full flex items-start gap-3 py-2.5 border-b border-white/[0.04] last:border-0 text-left hover:bg-white/[0.02] rounded-lg px-2 -mx-2 transition-colors"
+                >
+                  <div className="flex-1">
+                    <p className="text-xs text-white font-bold">{cmd.label}</p>
+                    <p className="text-[10px] text-white/40 mt-0.5">{cmd.desc}</p>
+                  </div>
+                </button>
+              ))}
+            </DetailCard>
+            <DetailCard>
+              <p className="text-[9px] text-white/30 font-semibold uppercase tracking-wider mb-2">System Status</p>
+              <DetailRow label="Uptime" value={bot.uptime} />
+              <DetailRow label="Active Minds" value={`${activeMindsList.length}/${minds.minds?.length ?? 12}`} />
+              <DetailRow label="Open Positions" value={openTrades.length} />
+              <DetailRow label="Data Integrity" value={`${sources.overallDataIntegrity}%`} positive />
+            </DetailCard>
+          </DetailSheet>
+        )}
+
+        {activeSheet === "analyze" && (
+          <DetailSheet open onClose={closeSheet} title="Analyze Market" icon={BarChart3} iconColor="bg-blue-600">
+            <DetailRow label="Decision Stage" value={stageLabel(decisions?.currentStage ?? "monitoring")} accent />
+            <DetailRow label="Pending Setups" value={decisions?.pendingSetups ?? 0} />
+            <DetailRow label="Total Decisions" value={decisions?.totalDecisions ?? 0} />
+            <DetailRow label="Approval Rate" value={`${decisions?.approvalRate ?? 0}%`} />
+            <DetailRow label="Avg Confidence" value={`${decisions?.averageConfidence ?? 0}%`} />
+            <DetailCard>
+              <p className="text-[9px] text-white/30 font-semibold uppercase tracking-wider mb-2">Decision Pipeline</p>
+              {["monitoring", "watchingSetup", "awaitingSourceConfirmation", "awaitingTechnicalConfirmation", "underReview"].map(stage => (
+                <div key={stage} className="flex items-center justify-between py-1">
+                  <span className="text-[10px] text-white/50">{stageLabel(stage)}</span>
+                  <div className={cn(
+                    "w-1.5 h-1.5 rounded-full",
+                    stage === (decisions?.currentStage ?? "monitoring") ? "bg-primary" : "bg-white/10"
+                  )} />
+                </div>
+              ))}
+            </DetailCard>
+            {decisions?.recentDecisions && decisions.recentDecisions.length > 0 && (
+              <DetailCard>
+                <p className="text-[9px] text-white/30 font-semibold uppercase tracking-wider mb-2">Recent Decisions</p>
+                {decisions.recentDecisions.slice(0, 3).map((d: DecisionRecord) => (
+                  <div key={d.id} className="py-1.5 border-b border-white/[0.04] last:border-0">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] text-white/60">{d.asset.toUpperCase()} {d.direction.toUpperCase()}</span>
+                      <DetailBadge variant={outcomeColor(d.outcome)}>{d.outcome}</DetailBadge>
+                    </div>
+                    <p className="text-[9px] text-white/40 mt-0.5">{d.summary.slice(0, 60)}...</p>
+                  </div>
+                ))}
+              </DetailCard>
+            )}
+            <DetailText>Baby Bot's decision pipeline ensures every trade passes through multiple stages of validation before execution. No shortcuts from signal to action.</DetailText>
           </DetailSheet>
         )}
       </AnimatePresence>

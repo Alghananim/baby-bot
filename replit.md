@@ -58,13 +58,14 @@ A premium, cute, single-screen AI trading companion for GOLD and OIL markets. Fe
 - **NEVER animate SVG cx/cy/r directly with Framer Motion** — use scale/rotate transforms on `<motion.g>` with explicit `transformOrigin`
 - **Mouth animation must be conditional**: static `<path>` when not speaking, `<motion.path>` when speaking — prevents undefined `d` attribute errors
 
-### iPhone-Style Icon Grid
-14 interactive icon tiles in a responsive grid (4 cols mobile, 5 cols tablet, 7 cols desktop):
-- Mind (active/total), Health (%), Active (Live/Off), Trades (total + open), Wins (count + rate), Losses (total), Mood (state + calmness)
-- Market (gold price), Risk (danger %), Sources (integrity %), Alerts (count + unread), Status (current state), Profit (total return), Memory (lessons)
+### iPhone-Style Icon Grid (22 Tiles)
+22 interactive icon tiles in a responsive grid (4 cols mobile, 5 cols tablet, 7 cols desktop, 8 cols large):
+- **Row 1**: Mind (active/total), Health (%), Active (Live/Off), Trades (total + open), Wins (count + rate), Losses (total), Mood (state + calmness), Gold ($price)
+- **Row 2**: Oil ($price), Market (regime), Risk (danger %), Sources (integrity %), Alerts (count + unread), Status (current state), Profit (total return), Memory (lessons)
+- **Row 3**: Decision (last outcome), Refusals (count + blocks), Freeze (emergency state), Mode (execution mode), Command (quick actions), Analyze (decision pipeline)
 
 ### Detail Bottom Sheets
-Each icon tile opens a `DetailSheet` — an accessible bottom sheet with:
+Each of the 22 icon tiles opens a `DetailSheet` — an accessible bottom sheet with:
 - `role="dialog"`, `aria-modal="true"`, `aria-labelledby` for title
 - Escape key dismissal + backdrop click close
 - Focus management (auto-focus close button, restore focus on close)
@@ -72,10 +73,18 @@ Each icon tile opens a `DetailSheet` — an accessible bottom sheet with:
 - Rich data display: `DetailRow`, `DetailCard`, `DetailBadge`, `DetailText` components
 - Bot mood changes when tapping different icons (e.g., excited for wins, concerned for losses)
 
+### Heartbeat System
+- `HeartbeatIndicator.tsx` — Pulsing dot in status bar synced to bot BPM
+- `HeartbeatBpm` — Displays live BPM value
+- `LastUpdateTime` — Shows time since last market data fetch
+- Polls `/api/heartbeat` every 5 seconds for live system pulse
+
 ### Key Components
 - `BabyBot.tsx` — Full-body SVG character with mood system
 - `DetailSheet.tsx` — Accessible bottom sheet + detail display components
-- `Home.tsx` — Main single-screen layout with all data hooks and 14 sheet panels
+- `HeartbeatIndicator.tsx` — Heartbeat pulse, BPM, last update indicators
+- `Home.tsx` — Main single-screen layout with all data hooks and 22 sheet panels
+- `hooks/use-baby-api.ts` — Custom typed hooks for heartbeat, decisions, refusals, system-health, emergency state
 - `mock-data.ts` — Rich mock data for all 13 API data types
 
 ### Live Market Data Integration
@@ -86,25 +95,45 @@ Each icon tile opens a `DetailSheet` — an accessible bottom sheet with:
 
 ### API Endpoints
 Most endpoints serve rich mock data; `/api/market` serves **live prices** from Finnhub with mock data fallback:
+
+**Core Bot:**
 - `GET /api/bot/state` — Bot state, mood, confidence, operational mode
 - `POST /api/bot/ask` — Ask a question
 - `GET /api/internal-state` — Emotional-operational state matrix
+- `GET /api/learning` — Learning and review data
+
+**Intelligence:**
 - `GET /api/minds` — All 12 AI mind modules
 - `GET /api/minds/:mindId` — Individual mind details
+- `GET /api/decisions` — Decision state, history, pipeline stage
+- `GET /api/decisions/last` — Last decision with reasoning chain
+- `GET /api/refusals` — Refusal summary, active blocks, top reasons
+
+**Market:**
+- `GET /api/market` — Gold and oil market data (live Finnhub prices)
 - `GET /api/trades` — Trades with filtering by status/asset
-- `GET /api/trades/:tradeId` — Trade details
-- `GET /api/market` — Gold and oil market data
 - `GET /api/sources` — Data source trust levels
 - `GET /api/alerts` — Categorized alerts
-- `POST /api/alerts/:alertId/dismiss` — Dismiss an alert
+
+**System:**
+- `GET /api/heartbeat` — System pulse, BPM, data freshness, connection health
+- `GET /api/system-health` — Multi-dimensional health report (data, sources, minds, decisions, execution, memory, infrastructure)
 - `GET /api/performance` — Performance metrics with equity curve
 - `GET /api/transparency` — Transparency log entries
+
+**Controls:**
 - `GET /api/controls` — Owner control settings
 - `PUT /api/controls` — Update controls
 - `GET /api/emergency/state` — Emergency state
 - `POST /api/emergency/freeze` — Activate freeze
 - `POST /api/emergency/unfreeze` — Deactivate freeze
-- `GET /api/learning` — Learning and review data
+
+### Backend Services
+- `services/finnhub.ts` — Live market data from Finnhub (GLD/USO ETF proxy with caching)
+- `services/heartbeat.ts` — System pulse tracking, data freshness, connection health
+- `services/decisions.ts` — Decision history with reasoning chains and scoring
+- `services/refusals.ts` — Refusal intelligence with active blocks and accuracy tracking
+- `services/system-health.ts` — Multi-dimensional health checks across 7 system dimensions
 
 ## TypeScript & Composite Projects
 
