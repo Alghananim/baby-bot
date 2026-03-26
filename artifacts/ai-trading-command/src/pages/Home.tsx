@@ -11,6 +11,7 @@ import {
   useSourceHealth, useMarketRegime, useNewsFeed, useMindCoordination, useRiskEngine, useMemory, useProfessor,
   useControls, useTransparency,
   useLiveNews, useExecutionSafety, useBacktesting, usePaperTrading, useAuditLog, usePerformanceReview,
+  useDatabento,
 } from "@/hooks/use-baby-api";
 import {
   MOCK_BOT_STATE, MOCK_PERFORMANCE, MOCK_MINDS, MOCK_MARKET_DATA,
@@ -23,7 +24,7 @@ import {
   WhyNoTradePanel, FreezePanel, ModePanel, CommandPanel, AnalyzePanel,
   NewsPanel, TransparencyPanel, ControlsPanel, ProfessorPanel,
   ExecutionSafetyPanel, BacktestingPanel, PaperTradingPanel,
-  AuditLogPanel, PerformanceReviewPanel, LiveNewsPanel,
+  AuditLogPanel, PerformanceReviewPanel, LiveNewsPanel, DatabentoPanel,
 } from "@/components/panels";
 import {
   Brain, Heart, Activity, ArrowUpDown, TrendingUp, TrendingDown,
@@ -32,7 +33,7 @@ import {
   Coins, Droplets, Terminal, FileCheck, ShieldOff,
   Snowflake, SlidersHorizontal, BarChart3,
   Newspaper, ScrollText, Settings, GraduationCap,
-  Lock, FlaskConical, TestTube, ClipboardList, Award, ExternalLink,
+  Lock, FlaskConical, TestTube, ClipboardList, Award, ExternalLink, Radio,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
@@ -132,6 +133,7 @@ export default function Home() {
   const { data: paperTrading } = usePaperTrading();
   const { data: auditLog } = useAuditLog();
   const { data: perfReview } = usePerformanceReview();
+  const { data: databento, isError: databentoError, isLoading: databentoLoading } = useDatabento();
 
   const isFrozen = emergencyState?.isFrozen ?? false;
 
@@ -244,6 +246,7 @@ export default function Home() {
     { id: "audit", icon: ClipboardList, label: "Audit", value: `${auditLog?.todayEntries ?? 0}`, color: auditLog?.unacknowledged ? "bg-amber-600" : "bg-slate-600", sub: `${auditLog?.unacknowledged ?? 0} unread`, botMood: "analyzing" },
     { id: "perfReview", icon: Award, label: "Grade", value: perfReview?.overallGrade ?? "—", color: "bg-amber-500", sub: `${perfReview?.overallScore ?? 0}/100`, botMood: "confident" },
     { id: "liveNews", icon: ExternalLink, label: "Feed", value: `${liveNews?.total ?? 0}`, color: "bg-teal-600", sub: liveNews?.source === "finnhub" ? "live" : "fallback", botMood: "analyzing" },
+    { id: "databento", icon: Radio, label: "Databento", value: databento?.gold ? `$${(databento.gold.close / 1000).toFixed(1)}k` : "—", color: databento?.status === "delayed" ? "bg-orange-500" : databento?.status === "error" ? "bg-red-500" : "bg-zinc-500", sub: databento?.status ?? "offline", botMood: "analyzing" },
   ];
 
   const renderPanel = () => {
@@ -280,6 +283,7 @@ export default function Home() {
       case "audit": return <AuditLogPanel onClose={closeSheet} auditLog={auditLog} />;
       case "perfReview": return <PerformanceReviewPanel onClose={closeSheet} perfReview={perfReview} />;
       case "liveNews": return <LiveNewsPanel onClose={closeSheet} liveNews={liveNews} />;
+      case "databento": return <DatabentoPanel onClose={closeSheet} databento={databento} isError={databentoError} isLoading={databentoLoading} />;
       default: return null;
     }
   };

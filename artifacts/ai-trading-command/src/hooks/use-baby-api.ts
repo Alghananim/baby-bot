@@ -751,3 +751,45 @@ export function usePerformanceReview() {
     refetchInterval: 60000,
   });
 }
+
+export interface DatabentoFuturesQuote {
+  symbol: string;
+  instrumentId: number;
+  open: number;
+  high: number;
+  low: number;
+  close: number;
+  volume: number;
+  timestamp: string;
+  delayedBy: string;
+}
+
+export interface DatabentoReport {
+  timestamp: string;
+  status: "live" | "delayed" | "unavailable" | "error";
+  apiKeyConfigured: boolean;
+  dataSource: string;
+  delayNote: string;
+  gold: DatabentoFuturesQuote | null;
+  oil: DatabentoFuturesQuote | null;
+  allGoldContracts: number;
+  allOilContracts: number;
+  comparison: {
+    goldFinnhubProxy: number | null;
+    goldDatabento: number | null;
+    oilFinnhubProxy: number | null;
+    oilDatabento: number | null;
+    goldDelta: number | null;
+    oilDelta: number | null;
+    note: string;
+  } | null;
+  error?: string;
+}
+
+export function useDatabento() {
+  return useQuery<DatabentoReport>({
+    queryKey: ["databento"],
+    queryFn: () => apiFetch<DatabentoReport>("/databento"),
+    refetchInterval: 300000,
+  });
+}

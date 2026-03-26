@@ -84,9 +84,9 @@ Each of the 32 icon tiles opens a `DetailSheet` — an accessible bottom sheet w
 - `BabyBot.tsx` — Full-body SVG character with mood system
 - `DetailSheet.tsx` — Accessible bottom sheet + detail display components
 - `HeartbeatIndicator.tsx` — Heartbeat pulse, BPM, last update indicators
-- `Home.tsx` — Main single-screen layout (~410 lines) with all data hooks and 32 tile/panel mappings
-- `components/panels/index.tsx` — All 32 panel components extracted as named exports
-- `hooks/use-baby-api.ts` — 24 custom typed hooks (heartbeat, decisions, refusals, system-health, emergency, source-health, market-regime, news, mind-coordination, risk-engine, memory, professor, controls, transparency, live-news, execution-safety, backtesting, paper-trading, audit-log, performance-review)
+- `Home.tsx` — Main single-screen layout (~430 lines) with all data hooks and 33 tile/panel mappings
+- `components/panels/index.tsx` — All 33 panel components extracted as named exports
+- `hooks/use-baby-api.ts` — 25 custom typed hooks (heartbeat, decisions, refusals, system-health, emergency, source-health, market-regime, news, mind-coordination, risk-engine, memory, professor, controls, transparency, live-news, execution-safety, backtesting, paper-trading, audit-log, performance-review, databento)
 - `mock-data.ts` — Rich mock data for all 13 API data types
 
 ### Live Market Data Integration
@@ -94,9 +94,16 @@ Each of the 32 icon tiles opens a `DetailSheet` — an accessible bottom sheet w
 - **Service**: `artifacts/api-server/src/services/finnhub.ts` — cached quotes (30s TTL), graceful fallback to mock data
 - **ETF-to-Spot conversion**: GLD × 7.3 ≈ Gold spot, USO × 0.62 ≈ WTI Crude spot
 - **Live News**: `services/live-news.ts` — Finnhub general news endpoint (120s cache), asset classification (gold/oil/both/general), fallback to curated mock news
-- **Databento API** (`DATABENTO_API_KEY`): Available for future professional futures data integration
+- **Databento API** (`DATABENTO_API_KEY`): Live CME Globex futures — GC.FUT (Gold) and CL.FUT (Crude Oil), free tier with ~8-10h delay
+  - **Service**: `artifacts/api-server/src/services/databento.ts` — OHLCV-1h bars, front-month picking by highest volume, 5min cache
+  - **Route**: `artifacts/api-server/src/routes/databento.ts` — `/api/databento`
+  - **Hook**: `useDatabento()` in `use-baby-api.ts` — 5min refetch interval
+  - **Panel**: `DatabentoPanel` in `components/panels/index.tsx` — Gold/Oil CME futures, Finnhub comparison
+  - **Tile**: "Databento" tile (#33) in Home.tsx grid — shows gold close price, status badge
+  - **Auth**: Basic auth with `DATABENTO_API_KEY:` (colon-terminated), fixed-point prices (÷1e9)
+  - **Error handling**: Returns "unavailable" with error message when no data in window, "error" on fetch failure
 
-### API Endpoints (27 routes)
+### API Endpoints (28 routes)
 Most endpoints serve rich mock data; `/api/market` serves **live prices** from Finnhub with mock data fallback:
 
 **Core Bot:**
@@ -132,6 +139,7 @@ Most endpoints serve rich mock data; `/api/market` serves **live prices** from F
 - `GET /api/paper-trading` — Paper trading dashboard with positions, comparison to live
 - `GET /api/audit` — Audit trail with severity levels, action breakdown, acknowledgement
 - `GET /api/performance/review` — Performance review with grades, period analysis, mind ranking, recommendations
+- `GET /api/databento` — CME Globex futures (Gold GC.FUT + Oil CL.FUT) with Finnhub comparison
 
 **System:**
 - `GET /api/heartbeat` — System pulse, BPM, data freshness, connection health

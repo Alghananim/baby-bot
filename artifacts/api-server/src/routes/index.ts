@@ -26,6 +26,7 @@ import backtestingRouter from "./backtesting";
 import paperTradingRouter from "./paper-trading";
 import auditLogRouter from "./audit-log";
 import performanceReviewRouter from "./performance-review";
+import databentoRouter from "./databento";
 
 const router: IRouter = Router();
 
@@ -56,5 +57,6 @@ router.use(backtestingRouter);
 router.use(paperTradingRouter);
 router.use(auditLogRouter);
 router.use(performanceReviewRouter);
+router.use(databentoRouter);
 
 export default router;

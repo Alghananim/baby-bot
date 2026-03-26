@@ -9,7 +9,7 @@ import {
   Snowflake, SlidersHorizontal, BarChart3, Terminal,
   Newspaper, ScrollText, Settings, GraduationCap, Radio,
   AlertTriangle, Cpu, Eye, Lock, FlaskConical, TestTube,
-  ClipboardList, Award, ExternalLink,
+  ClipboardList, Award, ExternalLink, Radio as Antenna,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type {
@@ -19,6 +19,7 @@ import type {
   Lesson, PatternMemory, ProfessorReview,
   NewsItem, PreTradeCheck, CircuitBreaker, AuditEntry,
   BacktestResult, PaperTrade, LiveNewsItem,
+  DatabentoReport, DatabentoFuturesQuote,
 } from "@/hooks/use-baby-api";
 
 function timeAgo(ts: string): string {
@@ -1363,6 +1364,85 @@ export function LiveNewsPanel({ onClose, liveNews }: PanelProps & { liveNews: im
           </div>
         </DetailCard>
       ))}
+    </DetailSheet>
+  );
+}
+
+export function DatabentoPanel({ onClose, databento, isError, isLoading }: PanelProps & { databento: DatabentoReport | undefined; isError?: boolean; isLoading?: boolean }) {
+  if (isError) return <DetailSheet open onClose={onClose} title="Databento Futures" icon={Antenna} iconColor="bg-red-500"><DetailBadge variant="danger">Connection Error</DetailBadge><DetailText>Failed to reach the Databento API. Check your network and API key configuration.</DetailText></DetailSheet>;
+  if (isLoading || !databento) return <DetailSheet open onClose={onClose} title="Databento Futures" icon={Antenna} iconColor="bg-orange-500"><DetailText>Fetching CME Globex futures data...</DetailText></DetailSheet>;
+
+  const statusColor = databento.status === "delayed" ? "warning" : databento.status === "error" || databento.status === "unavailable" ? "danger" : "success";
+
+  return (
+    <DetailSheet open onClose={onClose} title="Databento Futures" icon={Antenna} iconColor="bg-orange-500">
+      <DetailRow label="Status" value={databento.status.toUpperCase()} accent />
+      <DetailBadge variant={statusColor}>{databento.apiKeyConfigured ? "API Key Active" : "No API Key"}</DetailBadge>
+      <DetailRow label="Data Source" value={databento.dataSource} />
+      <p className="text-[9px] text-white/30 mt-1 mb-2">{databento.delayNote}</p>
+
+      {databento.error && (
+        <DetailCard>
+          <p className="text-[10px] text-red-400">{databento.error}</p>
+        </DetailCard>
+      )}
+
+      {databento.gold && (
+        <DetailCard>
+          <div className="flex items-center justify-between mb-2">
+            <p className="text-[9px] text-white/30 font-semibold uppercase tracking-wider">Gold Futures (GC)</p>
+            <DetailBadge variant="warning">CME</DetailBadge>
+          </div>
+          <DetailRow label="Close" value={`$${databento.gold.close.toLocaleString()}`} accent />
+          <DetailRow label="Open" value={`$${databento.gold.open.toLocaleString()}`} />
+          <DetailRow label="High" value={`$${databento.gold.high.toLocaleString()}`} positive />
+          <DetailRow label="Low" value={`$${databento.gold.low.toLocaleString()}`} negative />
+          <DetailRow label="Volume" value={databento.gold.volume.toLocaleString()} />
+          <DetailRow label="Contracts" value={`${databento.allGoldContracts} active`} />
+          <p className="text-[9px] text-white/20 mt-1">Timestamp: {timeAgo(databento.gold.timestamp)}</p>
+          <p className="text-[9px] text-white/20">{databento.gold.delayedBy}</p>
+        </DetailCard>
+      )}
+
+      {databento.oil && (
+        <DetailCard>
+          <div className="flex items-center justify-between mb-2">
+            <p className="text-[9px] text-white/30 font-semibold uppercase tracking-wider">Crude Oil Futures (CL)</p>
+            <DetailBadge variant="danger">NYMEX</DetailBadge>
+          </div>
+          <DetailRow label="Close" value={`$${databento.oil.close.toLocaleString()}`} accent />
+          <DetailRow label="Open" value={`$${databento.oil.open.toLocaleString()}`} />
+          <DetailRow label="High" value={`$${databento.oil.high.toLocaleString()}`} positive />
+          <DetailRow label="Low" value={`$${databento.oil.low.toLocaleString()}`} negative />
+          <DetailRow label="Volume" value={databento.oil.volume.toLocaleString()} />
+          <DetailRow label="Contracts" value={`${databento.allOilContracts} active`} />
+          <p className="text-[9px] text-white/20 mt-1">Timestamp: {timeAgo(databento.oil.timestamp)}</p>
+          <p className="text-[9px] text-white/20">{databento.oil.delayedBy}</p>
+        </DetailCard>
+      )}
+
+      {databento.comparison && (
+        <DetailCard>
+          <p className="text-[9px] text-white/30 font-semibold uppercase tracking-wider mb-2">Finnhub vs Databento</p>
+          <div className="mb-3">
+            <p className="text-[10px] text-amber-400/80 font-bold mb-1">GOLD</p>
+            <DetailRow label="Finnhub (ETF proxy)" value={databento.comparison.goldFinnhubProxy ? `$${databento.comparison.goldFinnhubProxy.toLocaleString()}` : "N/A"} />
+            <DetailRow label="Databento (CME)" value={databento.comparison.goldDatabento ? `$${databento.comparison.goldDatabento.toLocaleString()}` : "N/A"} />
+            {databento.comparison.goldDelta !== null && (
+              <DetailRow label="Delta" value={`$${databento.comparison.goldDelta.toLocaleString()}`} negative={databento.comparison.goldDelta < 0} positive={databento.comparison.goldDelta > 0} />
+            )}
+          </div>
+          <div className="mb-2">
+            <p className="text-[10px] text-orange-400/80 font-bold mb-1">OIL</p>
+            <DetailRow label="Finnhub (ETF proxy)" value={databento.comparison.oilFinnhubProxy ? `$${databento.comparison.oilFinnhubProxy.toLocaleString()}` : "N/A"} />
+            <DetailRow label="Databento (CME)" value={databento.comparison.oilDatabento ? `$${databento.comparison.oilDatabento.toLocaleString()}` : "N/A"} />
+            {databento.comparison.oilDelta !== null && (
+              <DetailRow label="Delta" value={`$${databento.comparison.oilDelta.toLocaleString()}`} negative={databento.comparison.oilDelta < 0} positive={databento.comparison.oilDelta > 0} />
+            )}
+          </div>
+          <p className="text-[9px] text-white/25 italic leading-relaxed">{databento.comparison.note}</p>
+        </DetailCard>
+      )}
     </DetailSheet>
   );
 }
